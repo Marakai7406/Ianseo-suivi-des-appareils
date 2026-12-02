@@ -1,0 +1,70 @@
+/* Suivi des tablettes Scorekeeper NG */
+.df { padding: 8px 12px; font-size: 13px; }
+.df h2 { margin: 0; font-size: 18px; }
+.df-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 8px; }
+.df-bar label { white-space: nowrap; }
+.df-bar input[type=search] { width: 160px; }
+.df-spacer { flex: 1; }
+.df-status { color: #567; font-size: 12px; }
+.df-status.df-err { color: #b00; font-weight: bold; }
+#dfPause.on { background: #fd6; }
+
+.df-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 4px 0 8px; color: #333; }
+.df-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.df-legend .df-end { width: 14px; height: 14px; font-size: 0; }
+.df-hint { color: #789; font-style: italic; }
+.df-summary { margin: 0 0 10px; font-size: 14px; }
+.df-red { color: #c00; }
+
+.df-layout { display: flex; gap: 14px; align-items: flex-start; }
+.df-cards { flex: 1; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+.df-empty { color: #777; font-style: italic; }
+
+.df-card { background: #fff; border: 1px solid #c8d3e0; border-left: 5px solid #8aa; border-radius: 6px; padding: 7px 9px; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+.df-card header { display: flex; align-items: baseline; gap: 8px; }
+.df-card header strong { font-size: 16px; flex: 1; }
+.df-grp { background: #2c5a8c; color: #fff; border-radius: 3px; padding: 0 6px; font-weight: bold; }
+.df-code { color: #567; font-family: monospace; }
+.df-meta { display: flex; flex-wrap: wrap; gap: 2px 10px; margin: 3px 0 6px; font-size: 12px; color: #456; }
+.df-ses { color: #2c5a8c; }
+.df-bat.low { color: #b00; font-weight: bold; }
+.df-app { color: #789; }
+.df-state { color: #777; font-style: italic; padding: 4px 0; }
+.df-card.st-unassigned, .df-card.st-noseq, .df-card.st-match, .df-card.st-inactive { opacity: .65; border-left-color: #bbb; }
+
+.df-dist { display: flex; align-items: center; gap: 6px; margin: 2px 0; }
+.df-dlabel { font-weight: bold; color: #456; min-width: 22px; }
+.df-ends { display: flex; flex-wrap: wrap; gap: 3px; }
+.df-end { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 3px;
+    font-style: normal; font-size: 10px; font-weight: bold; color: #fff; cursor: help; box-sizing: border-box; }
+.df-end.s-none { background: #e4e8ec; color: #9aa; }
+.df-end.s-empty { background: #f4f4f4; color: #ccc; }
+.df-end.s-partial { background: repeating-linear-gradient(45deg, #f5c04a, #f5c04a 3px, #fff3d6 3px, #fff3d6 6px); color: #7a5300; border: 1px solid #e0a400; }
+.df-end.s-pending { background: #f08a00; }
+.df-end.s-ok { background: #24a148; }
+.df-last { margin-top: 5px; font-size: 12px; color: #345; }
+.df-lag { margin-top: 4px; color: #fff; background: #c62828; border-radius: 3px; padding: 2px 6px; font-weight: bold; font-size: 12px; }
+.df-card.df-alert { border-left-color: #c62828; background: #fff5f5; }
+
+.df-flash { animation: df-flash 1.6s ease-out 1; }
+@keyframes df-flash {
+    0% { box-shadow: 0 0 0 0 rgba(30, 120, 255, .9); transform: scale(1.35); }
+    100% { box-shadow: 0 0 0 8px rgba(30, 120, 255, 0); transform: scale(1); }
+}
+
+.df-journal { width: 290px; flex: none; background: #f6f8fa; border: 1px solid #c8d3e0; border-radius: 6px; padding: 6px 8px;
+    position: sticky; top: 8px; max-height: calc(100vh - 40px); overflow: auto; }
+.df-journal h3 { margin: 0 0 6px; font-size: 14px; display: flex; justify-content: space-between; }
+.df-link { background: none; border: 0; color: #2c5a8c; cursor: pointer; text-decoration: underline; font-size: 12px; }
+.df-journal ol { list-style: none; margin: 0; padding: 0; }
+.df-journal li { border-left: 4px solid #ccc; padding: 3px 6px; margin-bottom: 4px; background: #fff; font-size: 12px; }
+.df-journal li.s-ok { border-left-color: #24a148; }
+.df-journal li.s-pending { border-left-color: #f08a00; }
+.df-journal li.s-partial { border-left-color: #e0a400; }
+.df-journal li.s-none { border-left-color: #999; }
+.df-journal time { color: #567; font-family: monospace; }
+
+@media (max-width: 900px) {
+    .df-layout { flex-direction: column; }
+    .df-journal { width: auto; position: static; max-height: 300px; }
+}
