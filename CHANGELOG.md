@@ -7,6 +7,10 @@
 - Un archer sans aucune flèche dans la session (probablement absent, sans statut DNS) n'empêche
   plus sa cible de passer en « importée » et ne fait plus passer la tablette pour en retard.
   Il est signalé sur la carte et dans le détail des volées.
+- Repère de connexion : une tablette sans contact avec IANSEO depuis un délai réglable
+  (2, 5, 10 ou 15 min ; 5 par défaut) est grisée avec « Hors ligne depuis HH:MM ». Le résumé
+  compte les tablettes hors ligne, et la référence de retard ne se calcule que sur les tablettes
+  en ligne (dès qu'il y en a au moins deux).
 
 ## 1.0.0 — 2026-12-02
 

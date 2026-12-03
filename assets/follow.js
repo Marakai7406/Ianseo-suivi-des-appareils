@@ -39,6 +39,7 @@
     try { log = JSON.parse(sessionStorage.getItem(LOGKEY) || '[]') || []; } catch (e) { log = []; }
 
     $('dfLag').value = String(store.get('lag', 1));
+    $('dfOffline').value = String(store.get('offline', 5));
     $('dfOnlyAlerts').checked = !!store.get('onlyAlerts', false);
 
     function esc(s) {
@@ -50,6 +51,18 @@
         if (!t) return '';
         var d = new Date((t - offset) * 1000);
         return d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+    /* Heure du dernier contact ; avec la date s'il remonte à plus de 20 h. */
+    function since(t, now) {
+        if (now - t < 72000) return hhmmss(t);
+        var d = new Date((t - offset) * 1000);
+        return d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }) + ' '
+            + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    }
+    /* Hors ligne : aucun contact avec IANSEO depuis le délai choisi (ou jamais). */
+    function markOffline(devices, now) {
+        var limit = (parseInt($('dfOffline').value, 10) || 5) * 60;
+        devices.forEach(function (d) { d._off = !d.lastSeen || now - d.lastSeen > limit; });
     }
     function targetLabel(d) {
         if (!d.target) return 'Sans cible';
@@ -83,7 +96,10 @@
         Object.keys(byGroup).forEach(function (g) {
             var list = byGroup[g];
             if (list.length < 2) return;
-            var v = list.map(function (d) { return d._p.done; }).sort(function (a, b) { return a - b; });
+            // référence = tablettes en ligne s'il y en a au moins 2 (une tablette oubliée ne doit pas la fausser)
+            var online = list.filter(function (d) { return !d._off; });
+            var base = online.length >= 2 ? online : list;
+            var v = base.map(function (d) { return d._p.done; }).sort(function (a, b) { return a - b; });
             var ref = v[Math.floor(v.length / 2)];
             list.forEach(function (d) { d._ref = ref; d._lag = Math.max(0, ref - d._p.done); });
         });
@@ -142,10 +158,15 @@
         var alert = d._lag >= lagMin && d._ref > 0;
         var cls = ['df-card', 'st-' + d.state];
         if (alert) cls.push('df-alert');
+        if (d._off) cls.push('df-offline');
         var h = '<article class="' + cls.join(' ') + '">';
         h += '<header><strong>' + esc(targetLabel(d)) + '</strong>'
             + (d.app !== 'Lite' ? '<span class="df-grp" title="Groupe de tablettes">' + esc(d.groupName) + '</span>' : '')
             + '<span class="df-code" title="Code de la tablette">#' + esc(d.code) + '</span></header>';
+        if (d._off) {
+            h += '<div class="df-off" title="Aucun contact de la tablette avec IANSEO depuis le délai choisi">'
+                + (d.lastSeen ? 'Hors ligne depuis ' + since(d.lastSeen, data.now) : 'Hors ligne (jamais connectée)') + '</div>';
+        }
 
         h += '<div class="df-meta">';
         if (d.battery !== null) {
@@ -234,13 +255,15 @@
             return true;
         });
 
-        var late = 0, pending = 0;
+        var late = 0, pending = 0, off = 0;
         data.devices.forEach(function (d) {
+            if (d._off) off++;
             if (d._lag >= lagMin && d._ref > 0) late++;
             d.distances.forEach(function (dist) { dist.ends.forEach(function (e) { if (e.s === 'pending') pending++; }); });
         });
         $('dfSummary').innerHTML = '<b>' + data.devices.length + '</b> tablette' + (data.devices.length > 1 ? 's' : '')
             + ' · <b class="' + (late ? 'df-red' : '') + '">' + late + '</b> en retard'
+            + ' · <b>' + off + '</b> hors ligne'
             + ' · <b>' + pending + '</b> volée' + (pending > 1 ? 's' : '') + ' en attente d’import';
 
         var cards = shown.length
@@ -273,6 +296,7 @@
             .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || r.status); return j; }); })
             .then(function (j) {
                 offset = j.now - Date.now() / 1000;
+                markOffline(j.devices, j.now);
                 computeLags(j.devices);
                 j._changed = detectChanges(j.devices, j.now);
                 data = j;
@@ -302,6 +326,13 @@
         schedule();
     });
     $('dfLag').addEventListener('change', function () { store.set('lag', parseInt(this.value, 10) || 1); render(); });
+    $('dfOffline').addEventListener('change', function () {
+        store.set('offline', parseInt(this.value, 10) || 5);
+        if (!data) return;
+        markOffline(data.devices, data.now);
+        computeLags(data.devices);
+        render();
+    });
     $('dfOnlyAlerts').addEventListener('change', function () { store.set('onlyAlerts', this.checked); render(); });
     $('dfGroup').addEventListener('change', render);
     $('dfSearch').addEventListener('input', render);

@@ -29,6 +29,13 @@ include 'Common/Templates/head.php';
                 <option value="2">2 volées</option>
                 <option value="3">3 volées</option>
             </select> de retard</label>
+        <label title="Une tablette qui n’a pas contacté IANSEO depuis ce délai est grisée">Hors ligne après
+            <select id="dfOffline">
+                <option value="2">2 min</option>
+                <option value="5">5 min</option>
+                <option value="10">10 min</option>
+                <option value="15">15 min</option>
+            </select></label>
         <label class="df-check"><input type="checkbox" id="dfOnlyAlerts"> En retard uniquement</label>
         <input type="search" id="dfSearch" placeholder="Cible, code, archer…">
         <button type="button" id="dfPause">Pause</button>

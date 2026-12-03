@@ -46,6 +46,9 @@
 .df-note { margin-top: 3px; font-size: 11px; color: #777; font-style: italic; }
 .df-lag { margin-top: 4px; color: #fff; background: #c62828; border-radius: 3px; padding: 2px 6px; font-weight: bold; font-size: 12px; }
 .df-card.df-alert { border-left-color: #c62828; background: #fff5f5; }
+.df-card.df-offline { background: #f1f2f4; border-color: #c9ced6; border-left-color: #9aa3ad; }
+.df-card.df-offline .df-ends, .df-card.df-offline .df-meta { opacity: .55; }
+.df-off { margin: 3px 0; font-size: 12px; font-weight: 600; color: #5a6470; }
 
 .df-flash { animation: df-flash 1.6s ease-out 1; }
 @keyframes df-flash {
