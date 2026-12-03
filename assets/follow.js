@@ -12,7 +12,7 @@
         ok: 'Importée',
         empty: 'Aucun archer'
     };
-    var ARCHER = { o: 'importée', p: 'en attente d’import', h: 'partielle', '-': 'rien' };
+    var ARCHER = { o: 'importée', p: 'en attente d’import', h: 'partielle', '-': 'rien', x: 'aucune flèche dans la session, ignoré' };
     var STATE = {
         unassigned: 'Aucune cible choisie dans la tablette',
         noseq: 'Groupe sans séquence ISK',
@@ -187,6 +187,11 @@
             } else {
                 h += '<div class="df-last">Aucune volée reçue</div>';
             }
+            if (d.absent && d.absent.length) {
+                h += '<div class="df-note" title="Aucune flèche dans la session alors que les autres archers ont tiré : '
+                    + 'probablement absent. Ignoré dans l’état des volées et le calcul du retard.">Ignoré (aucune flèche) : '
+                    + esc(d.absent.join(', ')) + '</div>';
+            }
             if (alert) {
                 h += '<div class="df-lag">En retard de ' + d._lag + ' volée' + (d._lag > 1 ? 's' : '')
                     + (d.app !== 'Lite' ? ' sur le groupe ' + esc(d.groupName) : ' sur les autres tablettes') + '</div>';
@@ -261,7 +266,10 @@
     function load() {
         if (busy) return;
         busy = true;
-        fetch(C.api, { credentials: 'same-origin', cache: 'no-store' })
+        // abandon au bout de 10 s : sans délai, une requête sans réponse bloquerait tout rafraîchissement
+        var ctrl = window.AbortController ? new AbortController() : null;
+        var guard = setTimeout(function () { if (ctrl) ctrl.abort(); }, C.timeout || 10000);
+        fetch(C.api, { credentials: 'same-origin', cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
             .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || r.status); return j; }); })
             .then(function (j) {
                 offset = j.now - Date.now() / 1000;
@@ -272,8 +280,12 @@
                 j._changed = {}; // le clignotement ne se joue qu'une fois
                 setStatus('Mis à jour à ' + hhmmss(j.now));
             })
-            .catch(function (e) { setStatus('Erreur : ' + e.message, true); })
-            .then(function () { busy = false; });
+            .catch(function (e) {
+                setStatus(e && e.name === 'AbortError'
+                    ? 'IANSEO ne répond pas (plus de ' + Math.round((C.timeout || 10000) / 1000) + ' s), nouvel essai…'
+                    : 'Erreur : ' + e.message, true);
+            })
+            .then(function () { clearTimeout(guard); busy = false; });
     }
 
     function schedule() {

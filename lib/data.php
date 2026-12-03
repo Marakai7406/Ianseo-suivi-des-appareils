@@ -9,6 +9,7 @@
  *   o = importée (volée complète dans QuDxArrowstring, rien en attente)
  *   h = partielle (quelques flèches seulement, en attente ou importées)
  *   - = rien
+ *   x = ignoré : aucune flèche de toute la session alors que d'autres archers de la tablette ont tiré
  */
 
 /** Date « AAAA-MM-JJ HH:MM:SS » écrite en UTC par ISK-NG → horodatage Unix (null si vide). */
@@ -202,6 +203,26 @@ function df_data($TourId)
             return (count($d['targets']) > 1 ? $p['t'] : '') . $p['l'] . ' ' . $p['a']['name'];
         }, $people);
 
+        // Archer sans aucune flèche dans la session alors que d'autres archers de la tablette ont tiré :
+        // très probablement absent (sans statut DNS). On l'ignore dans l'état des volées, sinon sa cible
+        // resterait « partielle » toute la session et la tablette semblerait en retard.
+        $shot = array();
+        foreach ($people as $i => $p) {
+            $n = 0;
+            foreach ($dists as $dist) {
+                $n += df_count_arrows($p['a']['as'][$dist] ?? '');
+                foreach (($temp[$ses][$p['t']][$p['l']][$dist] ?? array()) as $tmp) $n += df_count_arrows($tmp['as']);
+            }
+            $shot[$i] = $n > 0;
+        }
+        $someoneShot = in_array(true, $shot, true);
+        $skip = array();
+        $d['absent'] = array();
+        foreach ($people as $i => $p) {
+            $skip[$i] = $someoneShot && !$shot[$i];
+            if ($skip[$i]) $d['absent'][] = $d['archers'][$i];
+        }
+
         foreach ($dists as $dist) {
             if (empty($info[$ses][$dist])) continue;
             $ends = $info[$ses][$dist]['ends'];
@@ -211,8 +232,12 @@ function df_data($TourId)
                 $detail = '';
                 $at = null;
                 $byDevice = null;
-                foreach ($people as $p) {
-                    $db = df_count_arrows(substr($p['a']['as'][$dist] ?? '', ($e - 1) * $arrows, $arrows));
+                foreach ($people as $i => $p) {
+                    if ($skip[$i]) {
+                        $detail .= 'x';
+                        continue;
+                    }
+                    $db =df_count_arrows(substr($p['a']['as'][$dist] ?? '', ($e - 1) * $arrows, $arrows));
                     $tmp = $temp[$ses][$p['t']][$p['l']][$dist][$e] ?? null;
                     if ($tmp) {
                         $n = df_count_arrows($tmp['as']);
@@ -225,13 +250,16 @@ function df_data($TourId)
                         $detail .= $db >= $arrows ? 'o' : ($db > 0 ? 'h' : '-');
                     }
                 }
+                $core = str_replace('x', '', $detail); // archers ignorés (aucune flèche dans la session)
                 if ($detail === '') {
                     $status = 'empty';
-                } elseif (strspn($detail, 'o') === strlen($detail)) {
+                } elseif ($core === '') {
+                    $status = 'none';
+                } elseif (strspn($core, 'o') === strlen($core)) {
                     $status = 'ok';
-                } elseif (strspn($detail, 'op') === strlen($detail)) {
+                } elseif (strspn($core, 'op') === strlen($core)) {
                     $status = 'pending';
-                } elseif (strspn($detail, '-') === strlen($detail)) {
+                } elseif (strspn($core, '-') === strlen($core)) {
                     $status = 'none';
                 } else {
                     $status = 'partial';

@@ -32,7 +32,10 @@ changement (volée reçue, importée, modifiée…) depuis l'ouverture de la pag
   'Q' + nb de distances + session). Les volées y sont importées immédiatement, l'état orange
   est donc rare.
 - IANSEO ne conserve ni le modèle ni l'adresse IP des tablettes.
-- Un archer absent sans statut IRM laisse la volée de sa cible en « partielle ».
+- Un archer qui n'a aucune flèche dans la session, alors que les autres archers de la tablette ont
+  tiré, est considéré comme absent : il est ignoré dans l'état des volées et le calcul du retard, et
+  signalé sur la carte (« Ignoré (aucune flèche) »).
+- Une requête sans réponse d'IANSEO est abandonnée au bout de 10 s ; la page réessaie au cycle suivant.
 
 Lecture seule : le module ne modifie rien dans la base IANSEO.
 

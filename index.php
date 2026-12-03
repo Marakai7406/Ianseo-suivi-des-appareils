@@ -8,6 +8,7 @@ $config = array(
     'api' => df_url('api.php'),
     'tourCode' => $_SESSION['TourCode'] ?? '',
     'refresh' => 3000,
+    'timeout' => 10000, // une requête sans réponse est abandonnée au bout de 10 s
 );
 
 $PAGE_TITLE = 'Suivi des tablettes';
