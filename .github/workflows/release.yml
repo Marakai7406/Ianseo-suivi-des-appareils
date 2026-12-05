@@ -1,0 +1,82 @@
+name: Release
+
+# Crée automatiquement le tag vX.Y.Z et la release GitHub (zip du module + empreinte SHA-256)
+# dès que le fichier VERSION du module change sur main. Sans effet si la release existe déjà.
+# (La session Claude ne peut pas pousser de tag elle-même : c'est ce workflow qui le fait.)
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'VERSION'
+      - '*/VERSION'
+      - .github/workflows/release.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Lire la version
+        id: v
+        run: |
+          VFILE=$(ls */VERSION VERSION 2>/dev/null | grep -v '^\.github/' | head -1)
+          if [ -z "$VFILE" ]; then echo "Fichier VERSION introuvable"; exit 1; fi
+          VERSION=$(tr -d '[:space:]' < "$VFILE")
+          if ! echo "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "VERSION invalide : '$VERSION'"; exit 1
+          fi
+          echo "dir=$(dirname "$VFILE")" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Vérifier si la release existe déjà
+        id: exists
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "${{ steps.v.outputs.tag }}" >/dev/null 2>&1; then
+            echo "Release ${{ steps.v.outputs.tag }} déjà publiée : rien à faire."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Construire le zip et les notes
+        if: steps.exists.outputs.skip == 'false'
+        run: |
+          V="${{ steps.v.outputs.version }}"
+          D="${{ steps.v.outputs.dir }}"
+          ZIP="${{ github.event.repository.name }}_v$V.zip"
+          if [ "$D" = "." ]; then
+            git archive --format=zip -o "$ZIP" HEAD -- . ':!.github' ':!CLAUDE.md'
+          else
+            git archive --format=zip -o "$ZIP" HEAD "$D" README.md CHANGELOG.md
+          fi
+          sha256sum "$ZIP" > "$ZIP.sha256"
+          echo "zip=$ZIP" >> "$GITHUB_ENV"
+          # Notes = section « ## X.Y.Z … » du CHANGELOG.md (jusqu'à la section suivante)
+          awk -v v="$V" '
+            $0 ~ "^## \\[?" v "[] ]" {on=1; next}
+            on && /^## / {exit}
+            on {print}
+          ' CHANGELOG.md > notes.md
+          if ! grep -q '[^[:space:]]' notes.md; then
+            echo "Pas de section $V dans CHANGELOG.md." > notes.md
+          fi
+          cat notes.md
+
+      - name: Créer la release
+        if: steps.exists.outputs.skip == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ steps.v.outputs.tag }}" "$zip" "$zip.sha256" \
+            --target "$GITHUB_SHA" \
+            --title "${{ steps.v.outputs.tag }}" \
+            --notes-file notes.md \
+            --latest
