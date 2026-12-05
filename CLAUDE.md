@@ -9,7 +9,7 @@ Module IANSEO qui montre, tablette par tablette, l'état de chaque volée de qua
 - Fonctionnement d'IANSEO, tables, vocabulaire : base commune du projet Claude « Modules complémentaires Ianseo » (`kb/base-connaissance-ianseo.md`). Code de référence : dépôt `Marakai7406/Ianseo_20250210` (vérifier toute hypothèse sur le cœur dedans).
 
 ## État
-- `main` = 1.0.1 (publiée le 05/12/2026, validée par John ; tag à créer par John) : abandon d'une requête après 10 s, archer sans flèche ignoré, repère « Hors ligne depuis HH:MM », libellé « Série » au lieu de « D ».
+- `main` = 1.0.1 (publiée le 05/12/2026, validée par John ; tag et release créés par `.github/workflows/release.yml` au push sur main quand VERSION change, à la racine ou dans `Suivi-des-appareils/`) : abandon d'une requête après 10 s, archer sans flèche ignoré, repère « Hors ligne depuis HH:MM », libellé « Série » au lieu de « D ».
 - Utilisé avec Scorekeeper NG en mode **Lite** chez John.
 - `dev` = 1.1.0 (à tester) : renommé « Suivi des appareils » (menu, titre), module dans `Suivi-des-appareils/` → `htdocs/Modules/Custom/Suivi-des-appareils/`. Ancien nom : « Suivi des tablettes », fichiers à la racine.
 - Dépôt : `Marakai7406/Ianseo-suivi-des-appareils` (ancien nom `Ianseo-devices-follow`, renommage fait par John sur GitHub).
