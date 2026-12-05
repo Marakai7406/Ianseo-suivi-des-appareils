@@ -9,7 +9,8 @@ Module IANSEO qui montre, tablette par tablette, l'état de chaque volée de qua
 - Fonctionnement d'IANSEO, tables, vocabulaire : base commune du projet Claude « Modules complémentaires Ianseo » (`kb/base-connaissance-ianseo.md`). Code de référence : dépôt `Marakai7406/Ianseo_20250210` (vérifier toute hypothèse sur le cœur dedans).
 
 ## État
-- `main` = 1.0.0 (pas de tag). `dev` = 1.0.1 : abandon d'une requête après 10 s, archer sans flèche ignoré, repère « Hors ligne depuis HH:MM », libellé « Série » au lieu de « D ».
+- `main` = 1.0.1 (publiée le 05/12/2026, validée par John ; tag à créer par John) : abandon d'une requête après 10 s, archer sans flèche ignoré, repère « Hors ligne depuis HH:MM », libellé « Série » au lieu de « D ».
+- Utilisé avec Scorekeeper NG en mode **Lite** chez John.
 - Les fichiers sont à la racine du dépôt (pas de sous-dossier module) ; `df_url()` utilise `basename()` donc le nom du dossier dans `Modules/Custom/` est libre.
 
 ## Structure
