@@ -1,0 +1,31 @@
+# Suivi des tablettes Scorekeeper NG pour IANSEO
+
+Module IANSEO qui montre, tablette par tablette, l'état de chaque volée de qualification. Lecture seule.
+
+## Règles de travail (John)
+- Travail en local → John teste → push sur `dev`. `main` + tag uniquement sur décision de John. Jamais de push forcé.
+- Mettre à jour ce CLAUDE.md (sur `dev`) à chaque nouvelle info de contexte. Poser des questions avant d'agir. Tout en français.
+- Version : fichier `VERSION` + ligne du README + section en tête du `CHANGELOG.md` (semver).
+- Fonctionnement d'IANSEO, tables, vocabulaire : base commune du projet Claude « Modules complémentaires Ianseo » (`kb/base-connaissance-ianseo.md`). Code de référence : dépôt `Marakai7406/Ianseo_20250210` (vérifier toute hypothèse sur le cœur dedans).
+
+## État
+- `main` = 1.0.0 (pas de tag). `dev` = 1.0.1 : abandon d'une requête après 10 s, archer sans flèche ignoré, repère « Hors ligne depuis HH:MM », libellé « Série » au lieu de « D ».
+- Les fichiers sont à la racine du dépôt (pas de sous-dossier module) ; `df_url()` utilise `basename()` donc le nom du dossier dans `Modules/Custom/` est libre.
+
+## Structure
+- `menu.php` : visible si `$_SESSION['UseApi']` ∈ {11 Lite, 12 Pro, 13 Live} et `AclISKServer/'iskUser'` ≥ lecture.
+- `index.php` (page), `api.php` → `lib/data.php::df_data()`, `assets/follow.js` (rafraîchit toutes les 3 s, `AbortController` 10 s, journal des changements), `assets/follow.css`.
+
+## Logique (`lib/data.php`)
+- Tablettes : `IskDevices` (AppVersion 11/12/13, hors portiques), batterie négative = en charge, `IskDvLastSeen` en UTC.
+- Session : Lite → `IskDvSchedKey` = 'Q' + nb de distances (1 chiffre) + session ; Pro/Live → `getModuleParameter('ISK-NG','Sequence')[groupe]` (type 'Q', session, distances) + regroupement de cibles (`'Grouping'`, table `TargetGroups`).
+- Archers : mêmes filtres que `Api/ISK-NG/config.php` (`EnAthlete=1`, `EnStatus<=1`, `QuIrmType=0`).
+- `IskData` = tampon des volées pas encore importées (`IskDtTargetNo` = « session.cible+lettre ») ; ISK-NG supprime la ligne quand elle est identique à `Qualifications`.
+- État par archer et volée : `p` en attente, `o` importée, `h` partielle, `-` rien, `x` ignoré. Statut de case : ok / pending / partial / none.
+- Retard : écart à la médiane du groupe (Lite : même session), calculé sur les tablettes en ligne dès qu'il y en a deux.
+
+## Bugs et leçons
+- IANSEO garde les tablettes éteintes tant qu'on ne les retire pas : d'où le repère hors ligne.
+- Un absent sans statut DNS laissait sa cible « partielle » et la tablette « en retard » : ignoré s'il n'a aucune flèche alors que les autres ont tiré.
+- Sans réponse d'IANSEO la page restait figée : délai de 10 s.
+- L'heure de réception n'existe que tant que la volée est dans `IskData`. IANSEO ne garde ni modèle ni IP des tablettes.
