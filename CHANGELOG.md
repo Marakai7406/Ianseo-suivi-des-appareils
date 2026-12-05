@@ -1,5 +1,12 @@
 # Historique des versions
 
+## 1.1.0 — 2026-12-05
+
+- Le module s'appelle désormais « Suivi des appareils » (menu IANSEO et titre de la page).
+- Le module est rangé dans le dossier `Suivi-des-appareils/`, à copier tel quel dans `Modules/Custom/`.
+  Supprimer l'ancien dossier du module après installation.
+- Dépôt GitHub renommé `Ianseo-suivi-des-appareils`.
+
 ## 1.0.1 — 2026-12-03
 
 - Une requête sans réponse d'IANSEO est abandonnée au bout de 10 s : la page ne reste plus figée

@@ -1,4 +1,4 @@
-# Suivi des tablettes Scorekeeper NG pour IANSEO
+# Suivi des appareils (tablettes Scorekeeper NG) pour IANSEO
 
 Module IANSEO qui montre, tablette par tablette, l'état de chaque volée de qualification. Lecture seule.
 
@@ -11,9 +11,11 @@ Module IANSEO qui montre, tablette par tablette, l'état de chaque volée de qua
 ## État
 - `main` = 1.0.1 (publiée le 05/12/2026, validée par John ; tag à créer par John) : abandon d'une requête après 10 s, archer sans flèche ignoré, repère « Hors ligne depuis HH:MM », libellé « Série » au lieu de « D ».
 - Utilisé avec Scorekeeper NG en mode **Lite** chez John.
-- Les fichiers sont à la racine du dépôt (pas de sous-dossier module) ; `df_url()` utilise `basename()` donc le nom du dossier dans `Modules/Custom/` est libre.
+- `dev` = 1.1.0 (à tester) : renommé « Suivi des appareils » (menu, titre), module dans `Suivi-des-appareils/` → `htdocs/Modules/Custom/Suivi-des-appareils/`. Ancien nom : « Suivi des tablettes », fichiers à la racine.
+- Dépôt : `Marakai7406/Ianseo-suivi-des-appareils` (ancien nom `Ianseo-devices-follow`, renommage fait par John sur GitHub).
+- `df_url()` utilise `basename()` : le nom du dossier n'est pas codé en dur.
 
-## Structure
+## Structure (dans `Suivi-des-appareils/`)
 - `menu.php` : visible si `$_SESSION['UseApi']` ∈ {11 Lite, 12 Pro, 13 Live} et `AclISKServer/'iskUser'` ≥ lecture.
 - `index.php` (page), `api.php` → `lib/data.php::df_data()`, `assets/follow.js` (rafraîchit toutes les 3 s, `AbortController` 10 s, journal des changements), `assets/follow.css`.
 

@@ -1,10 +1,12 @@
-# Suivi des tablettes (Scorekeeper NG)
+# Suivi des appareils (Scorekeeper NG)
+
+Version 1.1.0
 
 Module complémentaire IANSEO : affiche en direct chaque tablette Scorekeeper NG rattachée à la
 compétition ouverte et l'état de ses volées de qualification, pour contrôler volée par volée que
 les scores remontent bien.
 
-Menu : **Modules › Suivi des tablettes** (visible si la compétition utilise ISK NG Lite, Pro ou
+Menu : **Modules › Suivi des appareils** (visible si la compétition utilise ISK NG Lite, Pro ou
 Live et que le poste a au moins le droit « ISK – utilisateur » en lecture).
 
 ## Ce que montre chaque carte
@@ -42,7 +44,13 @@ changement (volée reçue, importée, modifiée…) depuis l'ouverture de la pag
 
 Lecture seule : le module ne modifie rien dans la base IANSEO.
 
-## Fichiers
+## Installation
+
+Copier le dossier `Suivi-des-appareils` dans `htdocs/Modules/Custom/` (sous Windows :
+`C:\ianseo\htdocs\Modules\Custom\`). Si l'ancien dossier du module (« Suivi des tablettes ») est présent,
+le supprimer, sinon le module apparaît deux fois dans le menu.
+
+## Fichiers (dans `Suivi-des-appareils/`)
 
 - `menu.php` : entrée de menu ;
 - `index.php` : la page ;

@@ -11,7 +11,7 @@ $config = array(
     'timeout' => 10000, // une requête sans réponse est abandonnée au bout de 10 s
 );
 
-$PAGE_TITLE = 'Suivi des tablettes';
+$PAGE_TITLE = 'Suivi des appareils';
 $JS_SCRIPT = array(
     '<link rel="stylesheet" href="' . df_asset('follow.css') . '">',
 );
@@ -19,7 +19,7 @@ include 'Common/Templates/head.php';
 ?>
 <div class="df">
     <div class="df-bar">
-        <h2>Suivi des tablettes</h2>
+        <h2>Suivi des appareils</h2>
         <span id="dfStatus" class="df-status" role="status">Chargement…</span>
         <span class="df-spacer"></span>
         <label id="dfGroupBox" hidden>Groupe <select id="dfGroup"><option value="">Tous</option></select></label>
