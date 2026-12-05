@@ -202,8 +202,8 @@
             if (l) {
                 var k = d.id + '|' + l.dist + '|' + l.end.n;
                 var at = l.end.at || seenAt[k];
-                h += '<div class="df-last">Dernière : ' + (d.distances.length > 1 ? 'D' + l.dist + ' ' : '')
-                    + 'volée ' + l.end.n + ' – ' + esc(LABEL[l.end.s].toLowerCase())
+                h += '<div class="df-last">Dernière : ' + (d.distances.length > 1 ? 'Série ' + l.dist + ' ' : '')
+                    + '- Volée ' + l.end.n + ' – ' + esc(LABEL[l.end.s].toLowerCase())
                     + (at ? ' à ' + hhmmss(at) : '') + '</div>';
             } else {
                 h += '<div class="df-last">Aucune volée reçue</div>';
