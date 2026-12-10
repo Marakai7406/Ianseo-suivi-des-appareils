@@ -34,7 +34,7 @@
     var timer = null;
     var paused = false;
     var busy = false;
-    var lastCards = '', lastLog = '';
+    var lastCards = '', lastLog = '', lastLive = '';
 
     try { log = JSON.parse(sessionStorage.getItem(LOGKEY) || '[]') || []; } catch (e) { log = []; }
 
@@ -197,7 +197,8 @@
                 if (d.distances.length > 1) h += '<span class="df-dlabel">D' + dist.distance + '</span>';
                 h += '<span class="df-ends">';
                 dist.ends.forEach(function (e) {
-                    h += '<i class="df-end s-' + e.s + '" data-k="' + esc(endKey(d, dist.distance, e.n)) + '" title="'
+                    // focusable : le détail s'affiche aussi au toucher et au clavier, pas seulement au survol
+                    h += '<i class="df-end s-' + e.s + '" data-k="' + esc(endKey(d, dist.distance, e.n)) + '" tabindex="0" role="button" title="'
                         + esc(endTitle(d, dist, e)) + '">' + e.n + '</i>';
                 });
                 h += '</span></div>';
@@ -265,6 +266,9 @@
             if (d._lag >= lagMin && d._ref > 0) late++;
             d.distances.forEach(function (dist) { dist.ends.forEach(function (e) { if (e.s === 'pending') pending++; }); });
         });
+        // annonce aux lecteurs d'écran seulement quand le nombre de tablettes en retard ou hors ligne change
+        var live = late + ' tablette' + (late > 1 ? 's' : '') + ' en retard, ' + off + ' hors ligne';
+        if (live !== lastLive) { $('dfLive').textContent = live; lastLive = live; }
         $('dfSummary').innerHTML = '<b>' + data.devices.length + '</b> tablette' + (data.devices.length > 1 ? 's' : '')
             + ' · <b class="' + (late ? 'df-red' : '') + '">' + late + '</b> en retard'
             + ' · <b>' + off + '</b> hors ligne'
@@ -354,6 +358,17 @@
     });
     $('dfOnlyAlerts').addEventListener('change', function () { store.set('onlyAlerts', this.checked); render(); });
     $('dfGroup').addEventListener('change', render);
+    /* Détail archer par archer d'une case, au clic, au toucher ou au clavier (le survol seul excluait tablettes et clavier). */
+    function showDetail(el) {
+        if (!el || !el.classList || !el.classList.contains('df-end') || !el.title) return;
+        $('dfDetail').textContent = el.title;
+        $('dfDetail').hidden = false;
+    }
+    $('dfCards').addEventListener('click', function (ev) { showDetail(ev.target); });
+    $('dfCards').addEventListener('focusin', function (ev) { showDetail(ev.target); });
+    $('dfCards').addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' || ev.key === ' ') { showDetail(ev.target); if (ev.target.classList.contains('df-end')) ev.preventDefault(); }
+    });
     $('dfSearch').addEventListener('input', render);
     $('dfClear').addEventListener('click', function () {
         log = [];

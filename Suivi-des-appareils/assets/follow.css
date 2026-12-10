@@ -40,8 +40,12 @@
 .df-end.s-none { background: #e4e8ec; color: #9aa; }
 .df-end.s-empty { background: #f4f4f4; color: #ccc; }
 .df-end.s-partial { background: repeating-linear-gradient(45deg, #f5c04a, #f5c04a 3px, #fff3d6 3px, #fff3d6 6px); color: #7a5300; border: 1px solid #e0a400; }
-.df-end.s-pending { background: #f08a00; }
+.df-end.s-pending { background: #f08a00; box-shadow: inset 0 0 0 2px #fff; border: 1px solid #f08a00; } /* anneau : pas seulement la couleur */
 .df-end.s-ok { background: #24a148; }
+.df-end:focus-visible { outline: 2px solid #1e5fbf; outline-offset: 1px; }
+.df-detail { white-space: pre-line; background: #f6f8fa; border: 1px solid #c8d3e0; border-radius: 6px; padding: 6px 9px;
+    margin: 0 0 10px; font-size: 12px; }
+.df-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .df-last { margin-top: 5px; font-size: 12px; color: #345; }
 .df-note { margin-top: 3px; font-size: 11px; color: #777; font-style: italic; }
 .df-lag { margin-top: 4px; color: #fff; background: #c62828; border-radius: 3px; padding: 2px 6px; font-weight: bold; font-size: 12px; }
