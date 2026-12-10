@@ -30,7 +30,7 @@
 .df-bat.low { color: #b00; font-weight: bold; }
 .df-app { color: #789; }
 .df-state { color: #777; font-style: italic; padding: 4px 0; }
-.df-card.st-unassigned, .df-card.st-noseq, .df-card.st-match, .df-card.st-inactive { opacity: .65; border-left-color: #bbb; }
+.df-card.st-unassigned, .df-card.st-noseq, .df-card.st-match, .df-card.st-elim, .df-card.st-inactive { opacity: .65; border-left-color: #bbb; }
 
 .df-dist { display: flex; align-items: center; gap: 6px; margin: 2px 0; }
 .df-dlabel { font-weight: bold; color: #456; min-width: 22px; }
