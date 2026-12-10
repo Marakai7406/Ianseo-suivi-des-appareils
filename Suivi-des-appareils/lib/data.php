@@ -161,11 +161,20 @@ function df_data($TourId)
 
         $cols = array();
         for ($n = 1; $n <= 8; $n++) $cols[] = "QuD{$n}Arrowstring as A{$n}";
-        // mêmes archers que ceux envoyés à la tablette (Api/ISK-NG/config.php)
+        // mêmes archers que ceux envoyés à la tablette (Api/ISK-NG/config.php) : un archer sans club, catégorie,
+        // blason ou distance définie pour sa catégorie n'arrive pas sur la tablette, il ne doit pas compter ici
         $q = safe_r_sql("select QuTarget, QuLetter, EnFirstName, EnName, " . implode(', ', $cols) . "
             from Qualifications
             inner join Entries on EnId=QuId and EnTournament=$TourId and EnAthlete=1 and EnStatus<=1
+            inner join Tournament on ToId=EnTournament
+            inner join Countries on CoId=EnCountry and CoTournament=EnTournament
+            inner join Classes on ClId=EnClass and ClTournament=EnTournament
+            inner join Divisions on DivId=EnDivision and DivTournament=EnTournament
+            inner join TargetFaces on TfId=EnTargetFace and TfTournament=EnTournament
+            inner join Session on SesTournament=EnTournament and SesType='Q' and SesOrder=QuSession
             where QuIrmType=0 and QuSession=$ses and QuTarget in ($list)
+              and exists (select 1 from TournamentDistances
+                  where TdTournament=ToId and TdType=ToType and concat(trim(EnDivision), trim(EnClass)) like TdClasses)
             order by QuTarget, QuLetter");
         while ($r = safe_fetch($q)) {
             $a = array('name' => trim($r->EnFirstName . ' ' . $r->EnName), 'as' => array());
