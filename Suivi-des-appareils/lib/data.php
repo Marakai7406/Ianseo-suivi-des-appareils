@@ -203,23 +203,36 @@ function df_data($TourId)
             return (count($d['targets']) > 1 ? $p['t'] : '') . $p['l'] . ' ' . $p['a']['name'];
         }, $people);
 
-        // Archer sans aucune flèche dans la session alors que d'autres archers de la tablette ont tiré :
-        // très probablement absent (sans statut DNS). On l'ignore dans l'état des volées, sinon sa cible
-        // resterait « partielle » toute la session et la tablette semblerait en retard.
+        // Archer sans aucune flèche alors qu'un autre archer de la tablette a déjà terminé DF_ABSENT_AFTER volées :
+        // très probablement absent (sans statut DNS). On l'ignore dans l'état des volées, sinon sa cible resterait
+        // « partielle » toute la session. Avant ce seuil, un archer pas encore saisi n'est pas un absent : la volée
+        // reste « partielle » (le marqueur envoie souvent les archers un par un).
         $shot = array();
+        $full = array();
         foreach ($people as $i => $p) {
             $n = 0;
+            $f = 0;
             foreach ($dists as $dist) {
-                $n += df_count_arrows($p['a']['as'][$dist] ?? '');
-                foreach (($temp[$ses][$p['t']][$p['l']][$dist] ?? array()) as $tmp) $n += df_count_arrows($tmp['as']);
+                $ends = $info[$ses][$dist]['ends'] ?? 0;
+                $arrows = $info[$ses][$dist]['arrows'] ?? 1;
+                $as = $p['a']['as'][$dist] ?? '';
+                $tmps = $temp[$ses][$p['t']][$p['l']][$dist] ?? array();
+                $n += df_count_arrows($as);
+                foreach ($tmps as $tmp) $n += df_count_arrows($tmp['as']);
+                for ($e = 1; $e <= $ends; $e++) {
+                    $c = max(df_count_arrows(substr($as, ($e - 1) * $arrows, $arrows)),
+                        isset($tmps[$e]) ? df_count_arrows($tmps[$e]['as']) : 0);
+                    if ($c >= $arrows) $f++;
+                }
             }
             $shot[$i] = $n > 0;
+            $full[$i] = $f;
         }
-        $someoneShot = in_array(true, $shot, true);
+        $mostFull = $full ? max($full) : 0;
         $skip = array();
         $d['absent'] = array();
         foreach ($people as $i => $p) {
-            $skip[$i] = $someoneShot && !$shot[$i];
+            $skip[$i] = !$shot[$i] && $mostFull >= DF_ABSENT_AFTER;
             if ($skip[$i]) $d['absent'][] = $d['archers'][$i];
         }
 

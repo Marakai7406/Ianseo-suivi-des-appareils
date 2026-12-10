@@ -8,6 +8,8 @@ require_once 'Common/Lib/Fun_Modules.php';
 define('DF_LITE', 11);
 define('DF_PRO', 12);
 define('DF_LIVE', 13);
+// un archer sans flèche n'est compté absent qu'une fois qu'un autre archer de la tablette a terminé ce nombre de volées
+define('DF_ABSENT_AFTER', 2);
 
 function df_h($v)
 {
