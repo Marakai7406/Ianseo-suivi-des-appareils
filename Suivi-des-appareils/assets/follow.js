@@ -209,7 +209,7 @@
                 h += '<div class="df-last">Aucune volée reçue</div>';
             }
             if (d.absent && d.absent.length) {
-                h += '<div class="df-note" title="Aucune flèche dans la session alors que les autres archers ont tiré : '
+                h += '<div class="df-note" title="Aucune flèche dans la session alors qu’un autre archer a déjà terminé 2 volées : '
                     + 'probablement absent. Ignoré dans l’état des volées et le calcul du retard.">Ignoré (aucune flèche) : '
                     + esc(d.absent.join(', ')) + '</div>';
             }
