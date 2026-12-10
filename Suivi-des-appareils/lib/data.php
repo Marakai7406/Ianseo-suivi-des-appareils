@@ -37,16 +37,22 @@ function df_qual_sessions($TourId)
     return $out;
 }
 
-/** Cibles regroupées avec $target (regroupement ISK-NG d'un groupe de tablettes). */
-function df_grouped_targets($TourId, $group, $target)
+/**
+ * Regroupements de cibles ISK-NG, lus en une requête : [groupe de tablettes][cible] => cibles notées ensemble
+ * (même règle que getGroupedTargets() dans Api/ISK-NG/config.php ; TgSession y contient le groupe de tablettes).
+ */
+function df_target_groups($TourId)
 {
+    $sets = array();
+    $q = safe_r_sql("select TgSession, TgTargetNo, TgGroup from TargetGroups where TgTournament=$TourId order by TgTargetNo+0");
+    while ($r = safe_fetch($q)) $sets[intval($r->TgSession)][$r->TgGroup][] = intval($r->TgTargetNo);
     $out = array();
-    $q = safe_r_sql("select TgTargetNo from TargetGroups
-        where TgTournament=$TourId and TgSession=$group
-          and TgGroup in (select TgGroup from TargetGroups where TgTournament=$TourId and TgSession=$group and TgTargetNo=" . StrSafe_DB($target) . ")
-        order by TgTargetNo+0");
-    while ($r = safe_fetch($q)) $out[] = intval($r->TgTargetNo);
-    return $out ?: array(intval($target));
+    foreach ($sets as $g => $groups) {
+        foreach ($groups as $targets) {
+            foreach ($targets as $t) $out[$g][$t] = $targets;
+        }
+    }
+    return $out;
 }
 
 /**
@@ -88,6 +94,7 @@ function df_data($TourId)
 
     // 1. Tablettes Scorekeeper rattachées à la compétition (les portiques « Gate » sont exclus)
     $devices = array();
+    $tgroups = null; // regroupements de cibles, lus à la première tablette qui en a besoin
     $need = array(); // [session][cible] = true
     $q = safe_r_sql("select IskDvDevice, IskDvCode, IskDvGroup, IskDvTarget, IskDvProActive, IskDvAppVersion,
             IskDvVersion, IskDvBattery, IskDvSchedKey, IskDvLastSeen, IskDvSetupConfirmed
@@ -136,9 +143,13 @@ function df_data($TourId)
         if (!$d['active'] && $d['state'] === 'ok') $d['state'] = 'inactive';
 
         if ($d['session'] && $d['target']) {
-            $d['targets'] = (!$isLite && !empty($grouping[$group]))
-                ? df_grouped_targets($TourId, $group, $d['target'])
-                : array($d['target']);
+            // ISK-NG applique aussi le regroupement aux tablettes Lite (groupe 0, v1/manual.php)
+            if (!empty($grouping[$group])) {
+                if ($tgroups === null) $tgroups = df_target_groups($TourId);
+                $d['targets'] = $tgroups[$group][$d['target']] ?? array($d['target']);
+            } else {
+                $d['targets'] = array($d['target']);
+            }
             foreach ($d['targets'] as $t) $need[$d['session']][$t] = true;
         }
         $d['wanted'] = $distances; // vide = toutes les distances de la session (Lite)
