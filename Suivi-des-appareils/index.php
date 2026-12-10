@@ -43,6 +43,7 @@ include 'Common/Templates/head.php';
 
     <div class="df-legend">
         <span><i class="df-end s-none"></i> Rien reçu</span>
+        <span><i class="df-end s-skip"></i> Non tirée par cette cible (parcours, 3D)</span>
         <span><i class="df-end s-partial"></i> Partielle (des flèches ou des archers manquent)</span>
         <span><i class="df-end s-pending"></i> Reçue, en attente d’import</span>
         <span><i class="df-end s-ok"></i> Importée dans IANSEO</span>

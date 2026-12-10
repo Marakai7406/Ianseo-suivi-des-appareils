@@ -31,6 +31,9 @@ changement (volée reçue, importée, modifiée…) depuis l'ouverture de la pag
 ## Limites
 
 - Qualifications seulement ; les groupes en phase finale sont signalés mais non suivis.
+- Parcours et 3D : chaque cible commence à la volée de son numéro (comme ISK-NG) ; les volées qu'une cible ne
+  tire pas (départ décalé, « volées notées » inférieures au nombre de volées) sont en pointillés et ne comptent pas
+  dans le retard. Le retard compte les volées reçues en entier, pas le numéro de la dernière.
 - L'heure de réception n'est connue par IANSEO que tant que la volée est en attente d'import ;
   une fois importée, la page affiche l'heure à laquelle elle l'a vue changer.
 - Mode Lite : la session et la cible sont celles choisies dans la tablette (IskDvSchedKey =
