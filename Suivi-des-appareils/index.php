@@ -5,7 +5,8 @@ CheckTourSession(true);
 checkFullACL(AclISKServer, 'iskUser', AclReadOnly);
 
 $config = array(
-    'api' => df_url('api.php'),
+    // la page reste attachée à cette compétition, même si une autre est ouverte dans un autre onglet
+    'api' => df_url('api.php') . '?tour=' . intval($_SESSION['TourId']),
     'tourCode' => $_SESSION['TourCode'] ?? '',
     'refresh' => 3000,
     'timeout' => 10000, // une requête sans réponse est abandonnée au bout de 10 s
