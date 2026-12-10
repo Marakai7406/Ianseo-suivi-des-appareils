@@ -86,19 +86,23 @@ function df_data($TourId)
         );
     }
 
-    // 1. Tablettes Scorekeeper rattachées à la compétition (les portiques « Gate » sont exclus)
+    // 1. Tablettes Scorekeeper rattachées à la compétition (les portiques « Gate » sont exclus). Seulement celles
+    //    du mode de la compétition : après un changement de mode, ISK-NG refuse les tablettes de l'ancien mode
+    //    (v1/handshake.php) sans les détacher de la compétition.
+    $apps = in_array($out['mode'], array(DF_LITE, DF_PRO, DF_LIVE), true) ? array($out['mode']) : array(DF_LITE, DF_PRO, DF_LIVE);
     $devices = array();
     $need = array(); // [session][cible] = true
     $q = safe_r_sql("select IskDvDevice, IskDvCode, IskDvGroup, IskDvTarget, IskDvProActive, IskDvAppVersion,
             IskDvVersion, IskDvBattery, IskDvSchedKey, IskDvLastSeen, IskDvSetupConfirmed
         from IskDevices
-        where IskDvTournament=$TourId and IskDvAppVersion in (" . DF_LITE . ',' . DF_PRO . ',' . DF_LIVE . ")
+        where IskDvTournament=$TourId and IskDvAppVersion in (" . implode(',', $apps) . ")
         order by IskDvGroup, IskDvTarget+0, IskDvCode");
     while ($r = safe_fetch($q)) {
         $group = intval($r->IskDvGroup);
         $isLite = intval($r->IskDvAppVersion) === DF_LITE;
-        // ISK-NG enregistre la batterie en négatif quand la tablette est en charge (v1/info.php)
-        $bat = ($r->IskDvBattery === null || $r->IskDvBattery === '') ? null : intval($r->IskDvBattery);
+        // ISK-NG enregistre la batterie en négatif quand la tablette est en charge (v1/info.php) ;
+        // 0 = jamais remontée (colonne NOT NULL, valeur par défaut)
+        $bat = intval($r->IskDvBattery) ?: null;
         $d = array(
             'id' => $r->IskDvDevice,
             'code' => $r->IskDvCode,
@@ -114,7 +118,7 @@ function df_data($TourId)
             'target' => intval($r->IskDvTarget),
             'targets' => array(),
             'session' => 0,
-            'state' => 'ok',         // ok | unassigned | noseq | match | inactive
+            'state' => 'ok',         // ok | unassigned | noseq | match | elim | inactive
             'distances' => array(),
         );
 
@@ -125,10 +129,12 @@ function df_data($TourId)
             $d['session'] = df_lite_session($r->IskDvSchedKey);
             if (!$d['session']) $d['state'] = 'match';
             $d['sessionName'] = $sessions[$d['session']] ?? '';
-        } elseif (empty($sequences[$group])) {
-            $d['state'] = 'noseq';
+        } elseif (empty($sequences[$group]) || ($sequences[$group]['type'] ?? '') === '') {
+            $d['state'] = 'noseq'; // séquence remise à « --- » : ISK-NG garde une entrée vide pour le groupe
         } elseif (($sequences[$group]['type'] ?? '') !== 'Q') {
             $d['state'] = 'match';
+        } elseif (($sequences[$group]['subtype'] ?? '') !== '') {
+            $d['state'] = 'elim'; // éliminatoires E1/E2 : type 'Q' + sous-type (Api/ISK-NG/Devices-action.php)
         } else {
             $d['session'] = intval($sequences[$group]['session']);
             $distances = array_map('intval', (array) ($sequences[$group]['distance'] ?? array()));
