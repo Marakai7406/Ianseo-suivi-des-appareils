@@ -46,9 +46,16 @@ Lecture seule : le module ne modifie rien dans la base IANSEO.
 
 ## Installation
 
-Copier le dossier `Suivi-des-appareils` dans `htdocs/Modules/Custom/` (sous Windows :
-`C:\ianseo\htdocs\Modules\Custom\`). Si l'ancien dossier du module (« Suivi des tablettes ») est présent,
-le supprimer, sinon le module apparaît deux fois dans le menu.
+Requiert IANSEO à jour (testé sur 2026-10-26) : sur la version 2025-02-10 jamais mise à jour, ISK-NG enregistre
+les volées reçues sous un autre format et l'état « en attente d'import » n'apparaît pas.
+
+Extraire le zip de la release, puis copier **le dossier `Suivi-des-appareils`** (celui qui contient `menu.php`)
+dans `htdocs/Modules/Custom/` (sous Windows : `C:\ianseo\htdocs\Modules\Custom\`). Sous Windows, « Extraire
+tout » crée un dossier au nom du zip autour : ne pas copier ce dossier-là, sinon le module n'apparaît pas.
+
+Avant la 1.1.0, les fichiers étaient à la racine du dépôt : le dossier installé porte alors le nom de l'archive
+téléchargée (par exemple `Ianseo-devices-follow-main`). Le supprimer, sinon le module apparaît deux fois dans le
+menu.
 
 ## Fichiers (dans `Suivi-des-appareils/`)
 
