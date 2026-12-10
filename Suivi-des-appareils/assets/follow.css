@@ -39,6 +39,7 @@
     font-style: normal; font-size: 10px; font-weight: bold; color: #fff; cursor: help; box-sizing: border-box; }
 .df-end.s-none { background: #e4e8ec; color: #9aa; }
 .df-end.s-empty { background: #f4f4f4; color: #ccc; }
+.df-end.s-skip { background: transparent; color: #bbb; border: 1px dashed #d4d9de; }
 .df-end.s-partial { background: repeating-linear-gradient(45deg, #f5c04a, #f5c04a 3px, #fff3d6 3px, #fff3d6 6px); color: #7a5300; border: 1px solid #e0a400; }
 .df-end.s-pending { background: #f08a00; }
 .df-end.s-ok { background: #24a148; }

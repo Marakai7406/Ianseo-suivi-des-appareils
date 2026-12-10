@@ -4,15 +4,16 @@
 
     var C = window.DFC || {};
     var $ = function (id) { return document.getElementById(id); };
-    var RANK = { empty: -1, none: 0, partial: 1, pending: 2, ok: 3 };
+    var RANK = { skip: -2, empty: -1, none: 0, partial: 1, pending: 2, ok: 3 };
     var LABEL = {
         none: 'Rien reçu',
         partial: 'Partielle',
         pending: 'Reçue, en attente d’import',
         ok: 'Importée',
-        empty: 'Aucun archer'
+        empty: 'Aucun archer',
+        skip: 'Non tirée par cette cible'
     };
-    var ARCHER = { o: 'importée', p: 'en attente d’import', h: 'partielle', '-': 'rien', x: 'aucune flèche dans la session, ignoré' };
+    var ARCHER = { o: 'importée', p: 'en attente d’import', h: 'partielle', '-': 'rien', x: 'aucune flèche dans la session, ignoré', s: 'non tirée par sa cible' };
     var STATE = {
         unassigned: 'Aucune cible choisie dans la tablette',
         noseq: 'Groupe sans séquence ISK',
@@ -69,16 +70,18 @@
         return d.targets.length > 1 ? 'Cibles ' + d.targets.join('-') : 'Cible ' + d.target;
     }
 
-    /* Avancement d'une tablette, en nombre de volées cumulé sur ses distances. */
+    /* Avancement d'une tablette : nombre de volées reçues en entier, sur ses distances. On compte les volées
+       plutôt que de prendre la plus haute reçue : en parcours et 3D chaque cible commence à une volée différente,
+       et une volée incomplète au milieu doit compter comme un retard. « Dernière » suit l'ordre de tir (e.o). */
     function progress(d) {
-        var total = 0, done = 0, last = null, idx = 0;
+        var total = 0, done = 0, last = null;
         d.distances.forEach(function (dist) {
             dist.ends.forEach(function (e) {
-                idx++;
-                if (e.s === 'ok' || e.s === 'pending') done = idx;
-                if (RANK[e.s] > 0) last = { dist: dist.distance, end: e };
+                if (e.s === 'skip') return;
+                total++;
+                if (e.s === 'ok' || e.s === 'pending') done++;
+                if (RANK[e.s] > 0 && (!last || (e.o !== null && e.o > last.end.o))) last = { dist: dist.distance, end: e };
             });
-            total += dist.ends.length;
         });
         return { done: done, total: total, last: last };
     }
