@@ -116,6 +116,8 @@ function df_data($TourId)
             'session' => 0,
             'state' => 'ok',         // ok | unassigned | noseq | match | inactive
             'distances' => array(),
+            'archers' => array(),    // toujours présents : la page les lit pour toutes les tablettes
+            'absent' => array(),
         );
 
         $distances = array();
