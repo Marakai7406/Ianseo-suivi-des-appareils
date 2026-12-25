@@ -2,25 +2,26 @@
 
 ## 1.1.2 — 2026-12-25
 
-- L'infobulle d'une case se met à jour en direct pendant que la souris reste dessus : il n'est plus nécessaire
-  de la quitter et d'y revenir pour voir les flèches qui viennent d'arriver.
+Tout ce qui change depuis la 1.1.0. La 1.1.1, version de test, n'a pas été publiée : son contenu est inclus ici.
+
+### Affichage
+
 - La page n'affiche plus que le départ en cours : les tablettes connectées, et celles de ce départ qui se sont
   déconnectées, signalées par un bandeau rouge. Les tablettes éteintes d'un autre départ sont masquées et comptées
   dans le résumé ; le menu « Afficher » permet de voir un autre départ ou toutes les tablettes.
+- L'infobulle d'une case se met à jour en direct pendant que la souris reste dessus.
 
-## 1.1.1 — 2026-12-25
+### Correctifs proposés par Cédric (clepoittevin)
 
-Correctifs proposés par Cédric (clepoittevin), PR #2, #3, #4, #6 et #9.
-
-- À la première volée d'un départ, la case ne passe plus en « importée » dès le premier archer envoyé (les
-  volées suivantes n'étaient pas concernées) : un archer sans flèche n'est
-  considéré comme absent qu'une fois qu'un autre archer de la tablette a terminé 2 volées. Le calcul du
-  retard ne change pas : un absent sans statut DNS ne déclenche pas d'alerte.
-- Mode Lite : les archers de toutes les cibles regroupées sont affichés, pas seulement ceux de la première.
-- La recherche ne bloque plus la page quand une tablette n'a pas d'archers (sans cible, en phase finale…).
-- Si une autre compétition est ouverte dans un autre onglet, la page le signale au lieu d'afficher ses tablettes.
-- Les infobulles ne se ferment plus à chaque rafraîchissement ; changer une tablette de cible ne remplit plus
-  le journal de fausses lignes ; une erreur du serveur s'affiche clairement (« HTTP 500 »).
+- Première volée d'un départ : la case ne passe plus en « importée » dès le premier archer envoyé. Un archer sans
+  flèche n'est considéré comme absent qu'une fois qu'un autre archer de la tablette a terminé 2 volées. Un absent
+  sans statut DNS ne déclenche pas d'alerte de retard (#2).
+- Mode Lite : les archers de toutes les cibles regroupées sont affichés, pas seulement ceux de la première (#3).
+- La recherche ne bloque plus la page quand une tablette n'a pas d'archers : sans cible, en phase finale… (#4).
+- Si une autre compétition est ouverte dans un autre onglet, la page le signale au lieu d'afficher ses
+  tablettes (#6).
+- Les cartes ne sont plus redessinées sans raison ; changer une tablette de cible ne remplit plus le journal de
+  fausses lignes ; une erreur du serveur s'affiche clairement, par exemple « HTTP 500 » (#9).
 
 ## 1.1.0 — 2026-12-05
 
