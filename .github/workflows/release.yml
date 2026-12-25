@@ -24,8 +24,11 @@ jobs:
       - name: Lire la version
         id: v
         run: |
-          VFILE=$(ls */VERSION VERSION 2>/dev/null | grep -v '^\.github/' | head -1)
-          if [ -z "$VFILE" ]; then echo "Fichier VERSION introuvable"; exit 1; fi
+          # un seul fichier VERSION attendu : en prendre « le premier » publierait la mauvaise version sans le dire
+          VFILES=$(ls -d */VERSION VERSION 2>/dev/null || true)
+          if [ -z "$VFILES" ]; then echo "Fichier VERSION introuvable"; exit 1; fi
+          if [ "$(echo "$VFILES" | wc -l)" -ne 1 ]; then echo "Plusieurs fichiers VERSION :"; echo "$VFILES"; exit 1; fi
+          VFILE=$VFILES
           VERSION=$(tr -d '[:space:]' < "$VFILE")
           if ! echo "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
             echo "VERSION invalide : '$VERSION'"; exit 1
@@ -75,8 +78,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # « Latest » seulement si c'est la plus haute version publiée (pas pour un correctif d'une ancienne version)
+          V="${{ steps.v.outputs.version }}"
+          TOP=$( (gh release list --limit 200 --json tagName -q '.[].tagName' | sed 's/^v//'; echo "$V") | sort -V | tail -1)
+          LATEST=false
+          [ "$TOP" = "$V" ] && LATEST=true
           gh release create "${{ steps.v.outputs.tag }}" "$zip" "$zip.sha256" \
             --target "$GITHUB_SHA" \
             --title "${{ steps.v.outputs.tag }}" \
             --notes-file notes.md \
-            --latest
+            --latest=$LATEST
