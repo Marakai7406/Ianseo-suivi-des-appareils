@@ -17,6 +17,7 @@
         unassigned: 'Aucune cible choisie dans la tablette',
         noseq: 'Groupe sans séquence ISK',
         match: 'Phase finale (non suivie)',
+        elim: 'Éliminatoires (non suivies)',
         inactive: 'Tablette désactivée'
     };
 
@@ -119,6 +120,7 @@
             d._p = progress(d);
             d._lag = 0;
             if (d.state !== 'ok' || !d.distances.length || !d.archers.length) return;
+            if (unconfirmed(d)) return; // peut encore être sur l'ancienne séquence
             var g = d.group + '|' + d.session; // les tablettes Lite d'une même session se comparent entre elles
             (byGroup[g] = byGroup[g] || []).push(d);
         });
@@ -132,6 +134,11 @@
             var ref = v[Math.floor(v.length / 2)];
             list.forEach(function (d) { d._ref = ref; d._lag = Math.max(0, ref - d._p.done); });
         });
+    }
+
+    /* Pro/Live : la tablette n'a pas encore confirmé la configuration envoyée (ISK-NG la remet à zéro à chaque envoi). */
+    function unconfirmed(d) {
+        return d.app !== 'Lite' && d.confirmed === false;
     }
 
     function addLog(entry) {
@@ -235,6 +242,10 @@
                     + (at ? ' à ' + hhmmss(at) : '') + '</div>';
             } else {
                 h += '<div class="df-last">Aucune volée reçue</div>';
+            }
+            if (unconfirmed(d)) {
+                h += '<div class="df-note" title="Tant qu’elle n’a pas confirmé, la tablette peut encore être sur l’ancienne séquence">'
+                    + 'Configuration pas encore confirmée par la tablette : non comptée dans le retard</div>';
             }
             if (d.absent && d.absent.length) {
                 h += '<div class="df-note" title="Aucune flèche dans la session alors qu’un autre archer a déjà terminé 2 volées : '
