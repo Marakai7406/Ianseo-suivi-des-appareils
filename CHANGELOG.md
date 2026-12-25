@@ -4,7 +4,8 @@
 
 Correctifs proposés par Cédric (clepoittevin), PR #2, #3, #4, #6 et #9.
 
-- Une volée ne passe plus en « importée » dès le premier archer envoyé : un archer sans flèche n'est
+- À la première volée d'un départ, la case ne passe plus en « importée » dès le premier archer envoyé (les
+  volées suivantes n'étaient pas concernées) : un archer sans flèche n'est
   considéré comme absent qu'une fois qu'un autre archer de la tablette a terminé 2 volées. Le calcul du
   retard ne change pas : un absent sans statut DNS ne déclenche pas d'alerte.
 - Mode Lite : les archers de toutes les cibles regroupées sont affichés, pas seulement ceux de la première.

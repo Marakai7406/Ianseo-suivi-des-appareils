@@ -15,7 +15,8 @@ Module IANSEO qui montre, tablette par tablette, l'état de chaque volée de qua
 - Dépôt : `Marakai7406/Ianseo-suivi-des-appareils` (ancien nom `Ianseo-devices-follow`, renommage fait par John sur GitHub).
 - `df_url()` utilise `basename()` : le nom du dossier n'est pas codé en dur.
 - `dev` = 1.1.1 (25/12/2026), pas publiée, à tester par John (il n'a pas plusieurs tablettes disponibles pour l'instant). Demande de John : seulement les correctifs importants de Cédric (clepoittevin) dont l'absence d'impact est sûre. Repris par cherry-pick : PR #2, #3, #4, #6, #9. Laissés de côté jusqu'à un test : #5 (parcours/3D, change le calcul du retard), #7 (surtout Pro/Live), #8 (filtre des archers), #10 (workflow et README), #11 (détail figé après rafraîchissement, sans la cible).
-- Issue #1 et PR #2 à #11 toujours ouvertes sur GitHub, sans réponse à Cédric. Pas de licence ajoutée : choix de John en attente.
+- Issue #1 et PR #2 à #11 toujours ouvertes sur GitHub, sans réponse à Cédric. Licence : John la comparera plus tard pour l'ensemble des modules.
+- Portée réelle du défaut corrigé par #2 : seulement la première volée d'un départ, si un archer a sa volée complète et que les autres n'ont aucune flèche dans tout le départ (1.1.0 et 1.0.1 : case verte + « Ignoré (aucune flèche) » jusqu'à la saisie des autres). Dès que les autres ont déjà tiré, ou si la volée envoyée est incomplète, la 1.1.0 affiche bien « partielle » : c'est ce que John a constaté sur la version non modifiée (25/12/2026).
 - IANSEO 20250210 écrit `IskDtTargetNo` au format `1001A` (session + cible sur 3 chiffres + lettre), pas `1.1A` : `lib/data.php` ne lit que le second, donc jamais d'état « en attente » sur cette version. Non corrigé par les PR (#10 l'indique seulement dans le README).
 
 ## Structure (dans `Suivi-des-appareils/`)
