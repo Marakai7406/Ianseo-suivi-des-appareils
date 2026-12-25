@@ -14,7 +14,8 @@ Module IANSEO qui montre, tablette par tablette, l'état de chaque volée de qua
 - `main` = 1.1.0 (publiée le 05/12/2026 sans test, accord de John : simple renommage) : renommé « Suivi des appareils » (menu, titre), module dans `Suivi-des-appareils/` → `htdocs/Modules/Custom/Suivi-des-appareils/`. Ancien nom : « Suivi des tablettes », fichiers à la racine.
 - Dépôt : `Marakai7406/Ianseo-suivi-des-appareils` (ancien nom `Ianseo-devices-follow`, renommage fait par John sur GitHub).
 - `df_url()` utilise `basename()` : le nom du dossier n'est pas codé en dur.
-- Contributions de Cédric (clepoittevin), analysées le 25/12/2026 à la demande de John, rien de repris pour l'instant : issue #1 (revue de la 1.1.0) et PR #2 à #11 vers `dev`, sans conflit entre elles (#11 contient #9). Avis : tout reprendre, avec retouches sur #2 (archer absent sans DNS = fausse alerte de retard jusqu'à la 2e volée complète) et #11 (détail figé après rafraîchissement, sans la cible).
+- `dev` = 1.1.1 (25/12/2026), pas publiée, à tester par John (il n'a pas plusieurs tablettes disponibles pour l'instant). Demande de John : seulement les correctifs importants de Cédric (clepoittevin) dont l'absence d'impact est sûre. Repris par cherry-pick : PR #2, #3, #4, #6, #9. Laissés de côté jusqu'à un test : #5 (parcours/3D, change le calcul du retard), #7 (surtout Pro/Live), #8 (filtre des archers), #10 (workflow et README), #11 (détail figé après rafraîchissement, sans la cible).
+- Issue #1 et PR #2 à #11 toujours ouvertes sur GitHub, sans réponse à Cédric. Pas de licence ajoutée : choix de John en attente.
 - IANSEO 20250210 écrit `IskDtTargetNo` au format `1001A` (session + cible sur 3 chiffres + lettre), pas `1.1A` : `lib/data.php` ne lit que le second, donc jamais d'état « en attente » sur cette version. Non corrigé par les PR (#10 l'indique seulement dans le README).
 
 ## Structure (dans `Suivi-des-appareils/`)
@@ -23,10 +24,10 @@ Module IANSEO qui montre, tablette par tablette, l'état de chaque volée de qua
 
 ## Logique (`lib/data.php`)
 - Tablettes : `IskDevices` (AppVersion 11/12/13, hors portiques), batterie négative = en charge, `IskDvLastSeen` en UTC.
-- Session : Lite → `IskDvSchedKey` = 'Q' + nb de distances (1 chiffre) + session ; Pro/Live → `getModuleParameter('ISK-NG','Sequence')[groupe]` (type 'Q', session, distances) + regroupement de cibles (`'Grouping'`, table `TargetGroups`).
+- Session : Lite → `IskDvSchedKey` = 'Q' + nb de distances (1 chiffre) + session ; Pro/Live → `getModuleParameter('ISK-NG','Sequence')[groupe]` (type 'Q', session, distances) + regroupement de cibles (`'Grouping'`, table `TargetGroups`), aussi en Lite (groupe 0).
 - Archers : mêmes filtres que `Api/ISK-NG/config.php` (`EnAthlete=1`, `EnStatus<=1`, `QuIrmType=0`).
 - `IskData` = tampon des volées pas encore importées (`IskDtTargetNo` = « session.cible+lettre ») ; ISK-NG supprime la ligne quand elle est identique à `Qualifications`.
-- État par archer et volée : `p` en attente, `o` importée, `h` partielle, `-` rien, `x` ignoré. Statut de case : ok / pending / partial / none.
+- État par archer et volée : `p` en attente, `o` importée, `h` partielle, `-` rien, `x` ignoré. Statut de case : ok / pending / partial / none. `x` seulement après `DF_ABSENT_AFTER` (2) volées complètes d'un autre archer ; `c` = volée terminée par tous ceux qui tirent, seule valeur utilisée pour le retard (un absent ne crée pas de retard).
 - Retard : écart à la médiane du groupe (Lite : même session), calculé sur les tablettes en ligne dès qu'il y en a deux.
 
 ## Bugs et leçons

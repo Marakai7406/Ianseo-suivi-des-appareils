@@ -1,5 +1,18 @@
 # Historique des versions
 
+## 1.1.1 — 2026-12-25
+
+Correctifs proposés par Cédric (clepoittevin), PR #2, #3, #4, #6 et #9.
+
+- Une volée ne passe plus en « importée » dès le premier archer envoyé : un archer sans flèche n'est
+  considéré comme absent qu'une fois qu'un autre archer de la tablette a terminé 2 volées. Le calcul du
+  retard ne change pas : un absent sans statut DNS ne déclenche pas d'alerte.
+- Mode Lite : les archers de toutes les cibles regroupées sont affichés, pas seulement ceux de la première.
+- La recherche ne bloque plus la page quand une tablette n'a pas d'archers (sans cible, en phase finale…).
+- Si une autre compétition est ouverte dans un autre onglet, la page le signale au lieu d'afficher ses tablettes.
+- Les infobulles ne se ferment plus à chaque rafraîchissement ; changer une tablette de cible ne remplit plus
+  le journal de fausses lignes ; une erreur du serveur s'affiche clairement (« HTTP 500 »).
+
 ## 1.1.0 — 2026-12-05
 
 - Le module s'appelle désormais « Suivi des appareils » (menu IANSEO et titre de la page).

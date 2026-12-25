@@ -1,6 +1,6 @@
 # Suivi des appareils (Scorekeeper NG)
 
-Version 1.1.0
+Version 1.1.1
 
 Module complémentaire IANSEO : affiche en direct chaque tablette Scorekeeper NG rattachée à la
 compétition ouverte et l'état de ses volées de qualification, pour contrôler volée par volée que
@@ -39,7 +39,8 @@ changement (volée reçue, importée, modifiée…) depuis l'ouverture de la pag
 - IANSEO ne conserve ni le modèle ni l'adresse IP des tablettes.
 - Un archer qui n'a aucune flèche dans la session, alors qu'un autre archer de la tablette a déjà
   terminé 2 volées, est considéré comme absent : il est ignoré dans l'état des volées et le calcul du retard, et
-  signalé sur la carte (« Ignoré (aucune flèche) »).
+  signalé sur la carte (« Ignoré (aucune flèche) »). Avant ce seuil, la volée reste « partielle », sans déclencher d'alerte
+  de retard.
 - Une requête sans réponse d'IANSEO est abandonnée au bout de 10 s ; la page réessaie au cycle suivant.
 
 Lecture seule : le module ne modifie rien dans la base IANSEO.

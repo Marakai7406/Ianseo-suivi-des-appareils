@@ -80,7 +80,7 @@
         d.distances.forEach(function (dist) {
             dist.ends.forEach(function (e) {
                 idx++;
-                if (e.s === 'ok' || e.s === 'pending') done = idx;
+                if (e.c) done = idx; // terminée par tous les archers qui tirent (lib/data.php)
                 if (RANK[e.s] > 0) last = { dist: dist.distance, end: e };
             });
             total += dist.ends.length;

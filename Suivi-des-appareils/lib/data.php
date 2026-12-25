@@ -9,7 +9,8 @@
  *   o = importée (volée complète dans QuDxArrowstring, rien en attente)
  *   h = partielle (quelques flèches seulement, en attente ou importées)
  *   - = rien
- *   x = ignoré : aucune flèche de toute la session alors que d'autres archers de la tablette ont tiré
+ *   x = ignoré : aucune flèche de toute la session alors qu'un autre archer de la tablette a déjà terminé
+ *       DF_ABSENT_AFTER volées
  */
 
 /** Date « AAAA-MM-JJ HH:MM:SS » écrite en UTC par ISK-NG → horodatage Unix (null si vide). */
@@ -63,6 +64,18 @@ function df_target_groups($TourId)
 function df_lite_session($schedKey)
 {
     return preg_match('/^Q\d(\d+)$/', (string) $schedKey, $m) ? intval($m[1]) : 0;
+}
+
+/**
+ * Statut d'une volée d'après l'état de chaque archer compté (une lettre par archer, voir en tête de fichier) :
+ * ok | pending | partial | none.
+ */
+function df_end_status($core)
+{
+    if ($core === '' || strspn($core, '-') === strlen($core)) return 'none';
+    if (strspn($core, 'o') === strlen($core)) return 'ok';
+    if (strspn($core, 'op') === strlen($core)) return 'pending';
+    return 'partial';
 }
 
 /** État complet renvoyé à la page. */
@@ -256,6 +269,7 @@ function df_data($TourId)
             $row = array('distance' => $dist, 'arrows' => $arrows, 'ends' => array());
             for ($e = 1; $e <= $ends; $e++) {
                 $detail = '';
+                $shooters = ''; // comme $detail, sans les archers qui n'ont encore aucune flèche
                 $at = null;
                 $byDevice = null;
                 foreach ($people as $i => $p) {
@@ -275,25 +289,17 @@ function df_data($TourId)
                     } else {
                         $detail .= $db >= $arrows ? 'o' : ($db > 0 ? 'h' : '-');
                     }
+                    if ($shot[$i]) $shooters .= substr($detail, -1);
                 }
                 $core = str_replace('x', '', $detail); // archers ignorés (aucune flèche dans la session)
-                if ($detail === '') {
-                    $status = 'empty';
-                } elseif ($core === '') {
-                    $status = 'none';
-                } elseif (strspn($core, 'o') === strlen($core)) {
-                    $status = 'ok';
-                } elseif (strspn($core, 'op') === strlen($core)) {
-                    $status = 'pending';
-                } elseif (strspn($core, '-') === strlen($core)) {
-                    $status = 'none';
-                } else {
-                    $status = 'partial';
-                }
+                $status = $detail === '' ? 'empty' : df_end_status($core);
                 $row['ends'][] = array(
                     'n' => $e,
                     's' => $status,
                     'd' => $detail,
+                    // terminée par tous ceux qui tirent : sert au retard, pour qu'un absent sans statut DNS ne
+                    // déclenche pas d'alerte pendant les DF_ABSENT_AFTER premières volées
+                    'c' => in_array(df_end_status($shooters), array('ok', 'pending'), true),
                     'at' => $at,
                     'other' => ($byDevice !== null && $byDevice !== $d['id']), // envoyée par une autre tablette
                 );
