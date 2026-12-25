@@ -20,7 +20,8 @@ include 'Common/Templates/head.php';
 <div class="df">
     <div class="df-bar">
         <h2>Suivi des appareils</h2>
-        <span id="dfStatus" class="df-status" role="status">Chargement…</span>
+        <span id="dfStatus" class="df-status">Chargement…</span>
+        <span id="dfLive" class="df-sr" aria-live="polite"></span>
         <span class="df-spacer"></span>
         <label id="dfGroupBox" hidden>Groupe <select id="dfGroup"><option value="">Tous</option></select></label>
         <label>Alerte à partir de
@@ -46,8 +47,10 @@ include 'Common/Templates/head.php';
         <span><i class="df-end s-partial"></i> Partielle (des flèches ou des archers manquent)</span>
         <span><i class="df-end s-pending"></i> Reçue, en attente d’import</span>
         <span><i class="df-end s-ok"></i> Importée dans IANSEO</span>
-        <span class="df-hint">Survolez une case pour le détail archer par archer.</span>
+        <span class="df-hint">Survolez, touchez ou sélectionnez au clavier une case pour le détail archer par archer.</span>
     </div>
+
+    <div id="dfDetail" class="df-detail" aria-live="polite" hidden></div>
 
     <div class="df-summary" id="dfSummary"></div>
 

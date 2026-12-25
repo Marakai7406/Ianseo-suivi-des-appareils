@@ -30,11 +30,11 @@
     var prev = null;          // état précédent de chaque volée : "tablette|distance|volée" -> statut
     var seenAt = {};          // premier moment où l'on a vu une volée passer à son statut actuel
     var log = [];
-    var offset = 0;           // décalage horloge serveur - navigateur (secondes)
+    var offset = null;        // décalage horloge serveur - navigateur (secondes, arrondi)
     var timer = null;
     var paused = false;
     var busy = false;
-    var lastCards = '', lastLog = '';
+    var lastCards = '', lastLog = '', lastLive = '';
 
     try { log = JSON.parse(sessionStorage.getItem(LOGKEY) || '[]') || []; } catch (e) { log = []; }
 
@@ -49,13 +49,13 @@
     }
     function hhmmss(t) {
         if (!t) return '';
-        var d = new Date((t - offset) * 1000);
+        var d = new Date((t - (offset || 0)) * 1000);
         return d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
     }
     /* Heure du dernier contact ; avec la date s'il remonte à plus de 20 h. */
     function since(t, now) {
         if (now - t < 72000) return hhmmss(t);
-        var d = new Date((t - offset) * 1000);
+        var d = new Date((t - (offset || 0)) * 1000);
         return d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }) + ' '
             + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
     }
@@ -63,6 +63,11 @@
     function markOffline(devices, now) {
         var limit = (parseInt($('dfOffline').value, 10) || 5) * 60;
         devices.forEach(function (d) { d._off = !d.lastSeen || now - d.lastSeen > limit; });
+    }
+    /* Clé d'une volée : la cible et la session en font partie, sinon changer une tablette de cible
+       ferait passer dans le journal toutes les volées de l'ancienne cible pour « effacées ». */
+    function endKey(d, dist, n) {
+        return d.id + '|' + d.session + '|' + (d.targets || []).join('-') + '|' + dist + '|' + n;
     }
     function targetLabel(d) {
         if (!d.target) return 'Sans cible';
@@ -117,7 +122,7 @@
         devices.forEach(function (d) {
             d.distances.forEach(function (dist) {
                 dist.ends.forEach(function (e) {
-                    var k = d.id + '|' + dist.distance + '|' + e.n;
+                    var k = endKey(d, dist.distance, e.n);
                     cur[k] = e.s;
                     if (!prev) return;
                     var old = prev[k];
@@ -144,7 +149,7 @@
     }
 
     function endTitle(d, dist, e) {
-        var k = d.id + '|' + dist.distance + '|' + e.n;
+        var k = endKey(d, dist.distance, e.n);
         var lines = [(d.distances.length > 1 ? 'Distance ' + dist.distance + ' – ' : '') + 'Volée ' + e.n + ' : ' + LABEL[e.s]];
         if (e.at) lines.push('Reçue à ' + hhmmss(e.at) + (e.other ? ' (par une autre tablette)' : ''));
         else if (seenAt[k]) lines.push('Vue à ' + hhmmss(seenAt[k]));
@@ -154,7 +159,7 @@
         return lines.join('\n');
     }
 
-    function card(d, changed, lagMin) {
+    function card(d, lagMin) {
         var alert = d._lag >= lagMin && d._ref > 0;
         var cls = ['df-card', 'st-' + d.state];
         if (alert) cls.push('df-alert');
@@ -192,15 +197,15 @@
                 if (d.distances.length > 1) h += '<span class="df-dlabel">D' + dist.distance + '</span>';
                 h += '<span class="df-ends">';
                 dist.ends.forEach(function (e) {
-                    var k = d.id + '|' + dist.distance + '|' + e.n;
-                    h += '<i class="df-end s-' + e.s + (changed[k] ? ' df-flash' : '') + '" title="'
+                    // focusable : le détail s'affiche aussi au toucher et au clavier, pas seulement au survol
+                    h += '<i class="df-end s-' + e.s + '" data-k="' + esc(endKey(d, dist.distance, e.n)) + '" tabindex="0" role="button" title="'
                         + esc(endTitle(d, dist, e)) + '">' + e.n + '</i>';
                 });
                 h += '</span></div>';
             });
             var l = d._p.last;
             if (l) {
-                var k = d.id + '|' + l.dist + '|' + l.end.n;
+                var k = endKey(d, l.dist, l.end.n);
                 var at = l.end.at || seenAt[k];
                 h += '<div class="df-last">Dernière : ' + (d.distances.length > 1 ? 'Série ' + l.dist + ' ' : '')
                     + '- Volée ' + l.end.n + ' – ' + esc(LABEL[l.end.s].toLowerCase())
@@ -232,7 +237,6 @@
     function render() {
         if (!data) return;
         var lagMin = parseInt($('dfLag').value, 10) || 1;
-        var group = $('dfGroup').value;
         var only = $('dfOnlyAlerts').checked;
         var q = $('dfSearch').value.trim().toLowerCase();
 
@@ -244,6 +248,7 @@
         if (gk.length < 2) $('dfGroup').value = '';
         fillSelect($('dfGroup'), gk.sort(function (a, b) { return a - b; })
             .map(function (g) { return [g, 'Groupe ' + groups[g]]; }), '<option value="">Tous</option>');
+        var group = $('dfGroup').value; // lu après fillSelect : le groupe choisi a pu disparaître
 
         var shown = data.devices.filter(function (d) {
             if (group !== '' && String(d.group) !== group) return false;
@@ -261,13 +266,16 @@
             if (d._lag >= lagMin && d._ref > 0) late++;
             d.distances.forEach(function (dist) { dist.ends.forEach(function (e) { if (e.s === 'pending') pending++; }); });
         });
+        // annonce aux lecteurs d'écran seulement quand le nombre de tablettes en retard ou hors ligne change
+        var live = late + ' tablette' + (late > 1 ? 's' : '') + ' en retard, ' + off + ' hors ligne';
+        if (live !== lastLive) { $('dfLive').textContent = live; lastLive = live; }
         $('dfSummary').innerHTML = '<b>' + data.devices.length + '</b> tablette' + (data.devices.length > 1 ? 's' : '')
             + ' · <b class="' + (late ? 'df-red' : '') + '">' + late + '</b> en retard'
             + ' · <b>' + off + '</b> hors ligne'
             + ' · <b>' + pending + '</b> volée' + (pending > 1 ? 's' : '') + ' en attente d’import';
 
         var cards = shown.length
-            ? shown.map(function (d) { return card(d, data._changed || {}, lagMin); }).join('')
+            ? shown.map(function (d) { return card(d, lagMin); }).join('')
             : '<p class="df-empty">' + (data.devices.length ? 'Aucune tablette ne correspond au filtre.'
                 : 'Aucune tablette Scorekeeper NG n’est rattachée à cette compétition.') + '</p>';
         // on ne touche au DOM que si quelque chose a changé (les info-bulles restent ouvertes)
@@ -281,6 +289,14 @@
     }
 
 
+    /* Clignotement des volées qui viennent de changer, posé sur le DOM : s'il était dans le HTML des cartes,
+       le passage suivant (sans changement) redessinerait tout pour l'enlever et fermerait les infobulles. */
+    function flash(changed) {
+        Array.prototype.forEach.call($('dfCards').querySelectorAll('.df-end[data-k]'), function (el) {
+            if (changed[el.getAttribute('data-k')]) el.classList.add('df-flash');
+        });
+    }
+
     function setStatus(txt, err) {
         $('dfStatus').textContent = txt;
         $('dfStatus').className = 'df-status' + (err ? ' df-err' : '');
@@ -293,16 +309,23 @@
         var ctrl = window.AbortController ? new AbortController() : null;
         var guard = setTimeout(function () { if (ctrl) ctrl.abort(); }, C.timeout || 10000);
         fetch(C.api, { credentials: 'same-origin', cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
-            .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || r.status); return j; }); })
+            .then(function (r) {
+                // une erreur PHP ou MySQL renvoie du HTML : afficher le code HTTP plutôt qu'une erreur d'analyse JSON
+                return r.json().catch(function () { throw new Error('HTTP ' + r.status); })
+                    .then(function (j) { if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status)); return j; });
+            })
             .then(function (j) {
-                offset = j.now - Date.now() / 1000;
+                // décalage arrondi et mis à jour seulement s'il bouge vraiment : sa gigue de quelques dixièmes changeait
+                // les heures affichées d'une seconde, donc les cartes, à chaque passage
+                var o = j.now - Date.now() / 1000;
+                if (offset === null || Math.abs(o - offset) > 2) offset = Math.round(o);
                 markOffline(j.devices, j.now);
                 computeLags(j.devices);
-                j._changed = detectChanges(j.devices, j.now);
+                var changed = detectChanges(j.devices, j.now);
                 data = j;
                 render();
-                j._changed = {}; // le clignotement ne se joue qu'une fois
-                setStatus('Mis à jour à ' + hhmmss(j.now));
+                flash(changed);
+                setStatus(paused ? 'En pause' : 'Mis à jour à ' + hhmmss(j.now)); // Pause cliquée pendant la requête
             })
             .catch(function (e) {
                 setStatus(e && e.name === 'AbortError'
@@ -335,10 +358,23 @@
     });
     $('dfOnlyAlerts').addEventListener('change', function () { store.set('onlyAlerts', this.checked); render(); });
     $('dfGroup').addEventListener('change', render);
+    /* Détail archer par archer d'une case, au clic, au toucher ou au clavier (le survol seul excluait tablettes et clavier). */
+    function showDetail(el) {
+        if (!el || !el.classList || !el.classList.contains('df-end') || !el.title) return;
+        $('dfDetail').textContent = el.title;
+        $('dfDetail').hidden = false;
+    }
+    $('dfCards').addEventListener('click', function (ev) { showDetail(ev.target); });
+    $('dfCards').addEventListener('focusin', function (ev) { showDetail(ev.target); });
+    $('dfCards').addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' || ev.key === ' ') { showDetail(ev.target); if (ev.target.classList.contains('df-end')) ev.preventDefault(); }
+    });
     $('dfSearch').addEventListener('input', render);
     $('dfClear').addEventListener('click', function () {
         log = [];
         try { sessionStorage.removeItem(LOGKEY); } catch (e) { /* ignoré */ }
+        lastLog = '';
+        $('dfLog').innerHTML = ''; // render() ne fait rien tant qu'aucune donnée n'est arrivée
         render();
     });
 
