@@ -14,6 +14,8 @@ Module IANSEO qui montre, tablette par tablette, l'état de chaque volée de qua
 - `main` = 1.1.0 (publiée le 05/12/2026 sans test, accord de John : simple renommage) : renommé « Suivi des appareils » (menu, titre), module dans `Suivi-des-appareils/` → `htdocs/Modules/Custom/Suivi-des-appareils/`. Ancien nom : « Suivi des tablettes », fichiers à la racine.
 - Dépôt : `Marakai7406/Ianseo-suivi-des-appareils` (ancien nom `Ianseo-devices-follow`, renommage fait par John sur GitHub).
 - `df_url()` utilise `basename()` : le nom du dossier n'est pas codé en dur.
+- Contributions de Cédric (clepoittevin), analysées le 25/12/2026 à la demande de John, rien de repris pour l'instant : issue #1 (revue de la 1.1.0) et PR #2 à #11 vers `dev`, sans conflit entre elles (#11 contient #9). Avis : tout reprendre, avec retouches sur #2 (archer absent sans DNS = fausse alerte de retard jusqu'à la 2e volée complète) et #11 (détail figé après rafraîchissement, sans la cible).
+- IANSEO 20250210 écrit `IskDtTargetNo` au format `1001A` (session + cible sur 3 chiffres + lettre), pas `1.1A` : `lib/data.php` ne lit que le second, donc jamais d'état « en attente » sur cette version. Non corrigé par les PR (#10 l'indique seulement dans le README).
 
 ## Structure (dans `Suivi-des-appareils/`)
 - `menu.php` : visible si `$_SESSION['UseApi']` ∈ {11 Lite, 12 Pro, 13 Live} et `AclISKServer/'iskUser'` ≥ lecture.
