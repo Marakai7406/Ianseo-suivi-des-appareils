@@ -64,6 +64,30 @@
         var limit = (parseInt($('dfOffline').value, 10) || 5) * 60;
         devices.forEach(function (d) { d._off = !d.lastSeen || now - d.lastSeen > limit; });
     }
+    /* Départ en cours : celui de la majorité des tablettes en ligne ; si aucune n'est en ligne, celui de la dernière
+       vue. 0 = pas de départ de qualification (tablettes sans cible, phases finales). */
+    function currentSession(devices) {
+        var count = {}, best = 0, online = false, last = null;
+        devices.forEach(function (d) {
+            if (!last || (d.lastSeen || 0) > (last.lastSeen || 0)) last = d;
+            if (d._off) return;
+            online = true;
+            if (!d.session) return;
+            count[d.session] = (count[d.session] || 0) + 1;
+            if (!best || count[d.session] > count[best]) best = d.session;
+        });
+        return online ? best : (last ? last.session : 0);
+    }
+    /* IANSEO garde les tablettes éteintes avec leur dernier départ et leur dernière cible. Par défaut on montre les
+       tablettes en ligne et celles du départ en cours qui se sont déconnectées (panne possible) ; le menu « Afficher »
+       permet de choisir un autre départ ou toutes les tablettes. */
+    function markScope(devices) {
+        var choice = $('dfSession').value;
+        var cur = currentSession(devices);
+        devices.forEach(function (d) {
+            d._in = choice === 'all' || (choice === '' ? (!d._off || d.session === cur) : String(d.session) === choice);
+        });
+    }
     /* Clé d'une volée : la cible et la session en font partie, sinon changer une tablette de cible
        ferait passer dans le journal toutes les volées de l'ancienne cible pour « effacées ». */
     function endKey(d, dist, n) {
@@ -135,7 +159,7 @@
                     else if (e.s === 'ok') what = 'importée';
                     else if (e.s === 'partial') what = 'partielle';
                     else if (e.s === 'none') what = 'effacée';
-                    if (what) {
+                    if (what && d._in) {
                         addLog({
                             t: t, s: e.s, dev: d.code, tgt: targetLabel(d),
                             txt: (d.distances.length > 1 ? 'D' + dist.distance + ' ' : '') + 'volée ' + e.n + ' ' + what
@@ -170,7 +194,7 @@
             + '<span class="df-code" title="Code de la tablette">#' + esc(d.code) + '</span></header>';
         if (d._off) {
             h += '<div class="df-off" title="Aucun contact de la tablette avec IANSEO depuis le délai choisi">'
-                + (d.lastSeen ? 'Hors ligne depuis ' + since(d.lastSeen, data.now) : 'Hors ligne (jamais connectée)') + '</div>';
+                + '⚠ ' + (d.lastSeen ? 'Hors ligne depuis ' + since(d.lastSeen, data.now) : 'Hors ligne (jamais connectée)') + '</div>';
         }
 
         h += '<div class="df-meta">';
@@ -197,7 +221,7 @@
                 if (d.distances.length > 1) h += '<span class="df-dlabel">D' + dist.distance + '</span>';
                 h += '<span class="df-ends">';
                 dist.ends.forEach(function (e) {
-                    h += '<i class="df-end s-' + e.s + '" data-k="' + esc(endKey(d, dist.distance, e.n)) + '" title="'
+                    h += '<i class="df-end s-' + e.s + '" data-k="' + esc(endKey(d, dist.distance, e.n)) + '" data-tip="'
                         + esc(endTitle(d, dist, e)) + '">' + e.n + '</i>';
                 });
                 h += '</span></div>';
@@ -249,7 +273,15 @@
             .map(function (g) { return [g, 'Groupe ' + groups[g]]; }), '<option value="">Tous</option>');
         var group = $('dfGroup').value; // lu après fillSelect : le groupe choisi a pu disparaître
 
-        var shown = data.devices.filter(function (d) {
+        markScope(data.devices);
+        var scope = data.devices.filter(function (d) { return d._in; });
+        var hidden = data.devices.length - scope.length;
+        var sk = Object.keys(data.sessions);
+        $('dfSessionBox').hidden = sk.length < 2 && !hidden && $('dfSession').value === '';
+        fillSelect($('dfSession'), sk.map(function (s) { return [s, data.sessions[s]]; }).concat([['all', 'Toutes les tablettes']]),
+            '<option value="">Départ en cours</option>');
+
+        var shown = scope.filter(function (d) {
             if (group !== '' && String(d.group) !== group) return false;
             if (only && !(d._lag >= lagMin && d._ref > 0)) return false;
             if (q) {
@@ -260,22 +292,24 @@
         });
 
         var late = 0, pending = 0, off = 0;
-        data.devices.forEach(function (d) {
+        scope.forEach(function (d) {
             if (d._off) off++;
             if (d._lag >= lagMin && d._ref > 0) late++;
             d.distances.forEach(function (dist) { dist.ends.forEach(function (e) { if (e.s === 'pending') pending++; }); });
         });
-        $('dfSummary').innerHTML = '<b>' + data.devices.length + '</b> tablette' + (data.devices.length > 1 ? 's' : '')
+        $('dfSummary').innerHTML = '<b>' + scope.length + '</b> tablette' + (scope.length > 1 ? 's' : '')
             + ' · <b class="' + (late ? 'df-red' : '') + '">' + late + '</b> en retard'
-            + ' · <b>' + off + '</b> hors ligne'
-            + ' · <b>' + pending + '</b> volée' + (pending > 1 ? 's' : '') + ' en attente d’import';
+            + ' · <b class="' + (off ? 'df-red' : '') + '">' + off + '</b> hors ligne'
+            + ' · <b>' + pending + '</b> volée' + (pending > 1 ? 's' : '') + ' en attente d’import'
+            + (hidden ? ' · ' + hidden + ' masquée' + (hidden > 1 ? 's' : '') + ' (autre départ ou sans cible)' : '');
 
         var cards = shown.length
             ? shown.map(function (d) { return card(d, lagMin); }).join('')
-            : '<p class="df-empty">' + (data.devices.length ? 'Aucune tablette ne correspond au filtre.'
+            : '<p class="df-empty">' + (data.devices.length ? 'Aucune tablette ne correspond à l’affichage choisi.'
                 : 'Aucune tablette Scorekeeper NG n’est rattachée à cette compétition.') + '</p>';
         // on ne touche au DOM que si quelque chose a changé (les info-bulles restent ouvertes)
         if (cards !== lastCards) { $('dfCards').innerHTML = cards; lastCards = cards; }
+        refreshTip();
 
         var logHtml = log.map(function (l) {
             return '<li class="s-' + esc(l.s) + '"><time>' + esc(hhmmss(l.t)) + '</time> <b>' + esc(l.tgt) + '</b> <small>#'
@@ -291,6 +325,37 @@
         Array.prototype.forEach.call($('dfCards').querySelectorAll('.df-end[data-k]'), function (el) {
             if (changed[el.getAttribute('data-k')]) el.classList.add('df-flash');
         });
+    }
+
+    /* Infobulle d'une case de volée. Celle du navigateur (title) garde le texte du début du survol : la nôtre suit
+       la volée survolée (tipKey) et change avec elle, même quand les cartes sont redessinées. */
+    var tip = document.createElement('div');
+    tip.className = 'df-tip';
+    tip.hidden = true;
+    document.body.appendChild(tip);
+    var tipKey = null;
+
+    function showTip(el) {
+        tipKey = el.getAttribute('data-k');
+        var txt = el.getAttribute('data-tip');
+        if (tip.textContent !== txt) tip.textContent = txt;
+        tip.hidden = false;
+        var r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+        var top = r.bottom + 6;
+        if (top + h > window.innerHeight - 4) top = Math.max(4, r.top - h - 6); // pas la place dessous : au-dessus
+        tip.style.left = Math.max(4, Math.min(r.left, window.innerWidth - w - 4)) + 'px';
+        tip.style.top = top + 'px';
+    }
+    function hideTip() {
+        tipKey = null;
+        tip.hidden = true;
+    }
+    function refreshTip() {
+        if (tipKey === null) return;
+        var found = Array.prototype.filter.call($('dfCards').querySelectorAll('.df-end[data-k]'), function (el) {
+            return el.getAttribute('data-k') === tipKey;
+        })[0];
+        if (found) showTip(found); else hideTip();
     }
 
     function setStatus(txt, err) {
@@ -317,6 +382,7 @@
                 if (offset === null || Math.abs(o - offset) > 2) offset = Math.round(o);
                 markOffline(j.devices, j.now);
                 computeLags(j.devices);
+                markScope(j.devices);
                 var changed = detectChanges(j.devices, j.now);
                 data = j;
                 render();
@@ -354,7 +420,16 @@
     });
     $('dfOnlyAlerts').addEventListener('change', function () { store.set('onlyAlerts', this.checked); render(); });
     $('dfGroup').addEventListener('change', render);
+    $('dfSession').addEventListener('change', render);
     $('dfSearch').addEventListener('input', render);
+    // une case redessinée sous la souris ne déclenche pas de mouseout : on suit donc la souris sur toute la page
+    document.addEventListener('mouseover', function (ev) {
+        var t = ev.target;
+        if (t && t.classList && t.classList.contains('df-end') && t.hasAttribute('data-k')) showTip(t);
+        else hideTip();
+    });
+    document.documentElement.addEventListener('mouseleave', hideTip);
+    window.addEventListener('scroll', hideTip, true);
     $('dfClear').addEventListener('click', function () {
         log = [];
         try { sessionStorage.removeItem(LOGKEY); } catch (e) { /* ignoré */ }

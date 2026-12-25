@@ -48,7 +48,7 @@
 .df-card.df-alert { border-left-color: #c62828; background: #fff5f5; }
 .df-card.df-offline { background: #f1f2f4; border-color: #c9ced6; border-left-color: #9aa3ad; }
 .df-card.df-offline .df-ends, .df-card.df-offline .df-meta { opacity: .55; }
-.df-off { margin: 3px 0; font-size: 12px; font-weight: 600; color: #5a6470; }
+.df-off { margin: 4px 0; padding: 3px 7px; border: 1px solid #c62828; border-radius: 3px; background: #fde8e6; font-size: 12px; font-weight: bold; color: #a01a12; }
 
 .df-flash { animation: df-flash 1.6s ease-out 1; }
 @keyframes df-flash {
@@ -72,3 +72,6 @@
     .df-layout { flex-direction: column; }
     .df-journal { width: auto; position: static; max-height: 300px; }
 }
+.df-tip { position: fixed; z-index: 1000; max-width: 340px; padding: 6px 9px; border-radius: 5px; background: #223; color: #fff;
+    font-size: 12px; line-height: 1.45; text-align: left; white-space: pre-line; pointer-events: none; box-shadow: 0 2px 8px rgba(0, 0, 0, .3); }
+.df-tip[hidden] { display: none; }

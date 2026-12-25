@@ -23,6 +23,8 @@ include 'Common/Templates/head.php';
         <h2>Suivi des appareils</h2>
         <span id="dfStatus" class="df-status" role="status">Chargement…</span>
         <span class="df-spacer"></span>
+        <label id="dfSessionBox" title="« Départ en cours » : tablettes connectées, et celles du départ qui se sont déconnectées" hidden>Afficher
+            <select id="dfSession"><option value="">Départ en cours</option></select></label>
         <label id="dfGroupBox" hidden>Groupe <select id="dfGroup"><option value="">Tous</option></select></label>
         <label>Alerte à partir de
             <select id="dfLag">

@@ -1,6 +1,6 @@
 # Suivi des appareils (Scorekeeper NG)
 
-Version 1.1.1
+Version 1.1.2
 
 Module complémentaire IANSEO : affiche en direct chaque tablette Scorekeeper NG rattachée à la
 compétition ouverte et l'état de ses volées de qualification, pour contrôler volée par volée que
@@ -19,9 +19,11 @@ Live et que le poste a au moins le droit « ISK – utilisateur » en lecture).
   - orange : reçue, en attente d'import (table tampon `IskData`) ;
   - vert : importée dans les scores IANSEO ;
 - la dernière volée reçue et son heure ;
-- « Hors ligne depuis HH:MM », carte grisée, si la tablette n'a pas contacté IANSEO depuis le délai
+- « Hors ligne depuis HH:MM », bandeau rouge et carte grisée, si la tablette n'a pas contacté IANSEO depuis le délai
   choisi (5 min par défaut). IANSEO garde les tablettes enregistrées tant qu'on ne les retire pas
-  de sa page de gestion des appareils ISK : une tablette éteinte reste donc affichée, mais grisée ;
+  de sa page de gestion des appareils ISK : une tablette éteinte du départ en cours reste donc affichée.
+  Celles d'un autre départ sont masquées (menu « Afficher » pour les voir) ; le départ en cours est celui de la
+  majorité des tablettes connectées ;
 - un bandeau rouge si la tablette a N volées de retard (réglable) sur la médiane de son groupe
   (en mode Lite : sur les autres tablettes de la même session).
 

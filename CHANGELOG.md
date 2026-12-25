@@ -1,5 +1,13 @@
 # Historique des versions
 
+## 1.1.2 — 2026-12-25
+
+- L'infobulle d'une case se met à jour en direct pendant que la souris reste dessus : il n'est plus nécessaire
+  de la quitter et d'y revenir pour voir les flèches qui viennent d'arriver.
+- La page n'affiche plus que le départ en cours : les tablettes connectées, et celles de ce départ qui se sont
+  déconnectées, signalées par un bandeau rouge. Les tablettes éteintes d'un autre départ sont masquées et comptées
+  dans le résumé ; le menu « Afficher » permet de voir un autre départ ou toutes les tablettes.
+
 ## 1.1.1 — 2026-12-25
 
 Correctifs proposés par Cédric (clepoittevin), PR #2, #3, #4, #6 et #9.
