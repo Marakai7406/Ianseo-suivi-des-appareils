@@ -40,3 +40,11 @@ Module IANSEO qui montre, tablette par tablette, l'état de chaque volée de qua
 - Un absent sans statut DNS laissait sa cible « partielle » et la tablette « en retard » : ignoré s'il n'a aucune flèche alors que les autres ont tiré.
 - Sans réponse d'IANSEO la page restait figée : délai de 10 s.
 - L'heure de réception n'existe que tant que la volée est dans `IskData`. IANSEO ne garde ni modèle ni IP des tablettes.
+
+## Licence (décision de John, 26/12/2026)
+- LGPL v3 (`LGPL-3.0-only`) pour tous les modules de John, actuels et futurs. Mention obligatoire : « Idée originale et développement : Marakai7406 ».
+- `COPYING` (GPL v3), `COPYING.LESSER` (LGPL v3) et `NOTICE` existent à la racine (pour GitHub) et dans `Suivi-des-appareils/` (pour rester avec le module installé) : garder les deux copies identiques. Tout nouveau fichier source reçoit l'en-tête SPDX.
+- Buts de John : gratuit pour les clubs, intégration possible par l'équipe de IANSEO, idée toujours attribuée, pouvoir lui-même en tirer de l'argent, éviter la revente tel quel (la LGPL ne l'interdit pas).
+- Contributions de Cédric (clepoittevin) : John dit avoir son accord pour la LGPL v3 (26/12/2026). Une autre licence (vente, intégration sous la licence de IANSEO) demande aussi son accord pour son code.
+- IANSEO 20250210 n'est pas en LGPL : `LICENSE.txt` = FSL-1.1-ALv2 (usage non concurrent, puis Apache 2.0 deux ans après chaque version). Ne pas recopier de code de IANSEO dans un module sans le signaler dans `NOTICE`.
+- 1.1.3 (26/12/2026, sur `dev`, pas encore publiée) : ajout de la licence, aucun changement de fonctionnement.

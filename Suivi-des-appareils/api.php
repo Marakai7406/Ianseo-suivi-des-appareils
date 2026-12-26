@@ -1,4 +1,9 @@
 <?php
+// Suivi des appareils pour IANSEO — Idée originale et développement : Marakai7406
+// SPDX-FileCopyrightText: 2026 Marakai7406
+// SPDX-FileContributor: clepoittevin
+// SPDX-License-Identifier: LGPL-3.0-only
+
 /**
  * État des tablettes Scorekeeper NG, en JSON, pour la compétition ouverte.
  *   GET api.php?tour=<TourId de la page>

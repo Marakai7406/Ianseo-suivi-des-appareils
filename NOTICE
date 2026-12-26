@@ -1,0 +1,18 @@
+Suivi des appareils pour IANSEO
+===============================
+
+Idée originale et développement : Marakai7406 (https://github.com/Marakai7406)
+Contributions : clepoittevin (https://github.com/clepoittevin)
+Copyright (C) 2026 Marakai7406 et contributeurs
+Source : https://github.com/Marakai7406/Ianseo-suivi-des-appareils
+
+Ce module est un logiciel libre : vous pouvez l'utiliser, le modifier et le
+redistribuer selon les termes de la GNU Lesser General Public License, version 3
+(SPDX : LGPL-3.0-only). Texte complet : COPYING.LESSER (LGPL v3), qui complète
+COPYING (GPL v3).
+
+Il est distribué SANS AUCUNE GARANTIE, dans les limites prévues par la licence.
+
+Condition supplémentaire (article 7 b de la GPL v3) : toute redistribution, même
+modifiée, doit conserver la mention « Idée originale et développement :
+Marakai7406 » et le présent fichier NOTICE.

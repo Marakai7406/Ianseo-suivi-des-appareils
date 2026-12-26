@@ -1,5 +1,9 @@
 # Historique des versions
 
+## 1.1.3 — 2026-12-26
+
+- Le module est désormais sous licence GNU LGPL v3 (`COPYING.LESSER`, `COPYING`), avec un fichier `NOTICE` et une mention dans chaque fichier source. Aucun changement de fonctionnement.
+
 ## 1.1.2 — 2026-12-25
 
 Tout ce qui change depuis la 1.1.0. La 1.1.1, version de test, n'a pas été publiée : son contenu est inclus ici.

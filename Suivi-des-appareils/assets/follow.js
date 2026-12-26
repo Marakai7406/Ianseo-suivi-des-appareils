@@ -1,3 +1,9 @@
+/*
+ * Suivi des appareils pour IANSEO — Idée originale et développement : Marakai7406
+ * SPDX-FileCopyrightText: 2026 Marakai7406
+ * SPDX-FileContributor: clepoittevin
+ * SPDX-License-Identifier: LGPL-3.0-only
+ */
 /* Suivi des tablettes Scorekeeper NG — rafraîchissement, cartes, alertes de retard et journal. */
 (function () {
     'use strict';

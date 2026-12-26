@@ -1,6 +1,6 @@
 # Suivi des appareils (Scorekeeper NG)
 
-Version 1.1.2
+Version 1.1.3
 
 Module complémentaire IANSEO : affiche en direct chaque tablette Scorekeeper NG rattachée à la
 compétition ouverte et l'état de ses volées de qualification, pour contrôler volée par volée que
@@ -59,3 +59,9 @@ le supprimer, sinon le module apparaît deux fois dans le menu.
 - `index.php` : la page ;
 - `api.php` + `lib/data.php` : lecture de `IskDevices`, `IskData`, `Qualifications` ;
 - `assets/follow.js`, `assets/follow.css` : affichage, rafraîchissement toutes les 3 s.
+
+## Licence
+
+Idée originale et développement : [Marakai7406](https://github.com/Marakai7406). Contributions : [clepoittevin](https://github.com/clepoittevin).
+
+Module libre et gratuit, sous licence [GNU LGPL v3](COPYING.LESSER) (`LGPL-3.0-only`), sans garantie. Toute redistribution, même modifiée, doit conserver la licence et le fichier [NOTICE](NOTICE).

@@ -1,4 +1,9 @@
 <?php
+// Suivi des appareils pour IANSEO — Idée originale et développement : Marakai7406
+// SPDX-FileCopyrightText: 2026 Marakai7406
+// SPDX-FileContributor: clepoittevin
+// SPDX-License-Identifier: LGPL-3.0-only
+
 /** Amorçage commun : configuration IANSEO et petites fonctions utilitaires. */
 
 require_once dirname(__DIR__, 4) . '/config.php';
